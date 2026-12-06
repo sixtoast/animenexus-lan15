@@ -13,11 +13,13 @@ const positions = [
 ];
 
 function connectionPoints(index: number) {
-  const points = [
-    ["50","50","18","27"],["50","50","82","22"],["50","50","13","59"],["50","50","87","58"],
-    ["50","50","24","82"],["50","50","75","82"],["50","50","50","10"],
+  const angle = (index / 7) * Math.PI * 2;
+  return [
+    "50",
+    "50",
+    (50 + Math.cos(angle) * 38).toFixed(2),
+    (50 + Math.sin(angle) * 34).toFixed(2),
   ];
-  return points[index] ?? points[0];
 }
 
 function sharedDNA(current: Anime, other: Anime) {
@@ -34,6 +36,7 @@ export function NexusWorlds({ candidates }: Props) {
   const { surprise, ready, entries } = useHomePersonalizedPool(candidates, 140);
   // Discovery Field deliberately consumes the same ranked Surprise Me stream.
   const worlds = (surprise.length ? surprise : candidates).slice(0, 7);
+  const worldKey = worlds.map((anime) => anime.id).join("|");
   const [active, setActive] = useState<number | null>(null);
   const [armed, setArmed] = useState<number | null>(null);
   const [secret, setSecret] = useState(false);
@@ -63,47 +66,133 @@ export function NexusWorlds({ candidates }: Props) {
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mobile = window.matchMedia("(max-width: 700px)").matches;
-    const rect = field.getBoundingClientRect();
-    const centreX = rect.width / 2;
-    const centreY = rect.height / 2;
-    const spacing = mobile ? 52 : 108;
-    const lineupY = rect.height * (mobile ? 0.44 : 0.48);
     const lineupDuration = mobile ? 1050 : 1200;
     const travelDuration = mobile ? 1500 : 1750;
     const orbitDuration = mobile ? 30000 : 36000;
     const delayStep = mobile ? 70 : 90;
-    let raf = 0;
+    const lineupGap = mobile ? 4 : 12;
     const started = performance.now();
 
-    const geometry = nodes.map((node, index) => {
-      const w = node.offsetWidth;
-      const h = node.offsetHeight;
-      const baseX = node.offsetLeft + w / 2;
-      const baseY = node.offsetTop + h / 2;
-      const lineX = centreX + (index - (nodes.length - 1) / 2) * spacing;
-      const lineY = lineupY;
-      const maxX = Math.max(28, rect.width / 2 - w / 2 - (mobile ? 5 : 12));
-      const maxY = Math.max(42, rect.height / 2 - h / 2 - (mobile ? 14 : 22));
-      return { node, index, baseX, baseY, lineX, lineY, maxX, maxY, phase: (index / nodes.length) * Math.PI * 2 };
-    });
+    type NodeGeometry = {
+      node: HTMLElement;
+      index: number;
+      baseX: number;
+      baseY: number;
+      width: number;
+      height: number;
+      lineX: number;
+      lineY: number;
+      phase: number;
+    };
 
-    const radiusX = Math.min(...geometry.map(g => g.maxX), rect.width * (mobile ? 0.44 : 0.46));
-    const radiusY = Math.min(...geometry.map(g => g.maxY), rect.height * (mobile ? 0.36 : 0.40));
+    let geometry: NodeGeometry[] = [];
+    let centreX = 0;
+    let centreY = 0;
+    let radiusX = 0;
+    let radiusY = 0;
+    let lineupScale = 1;
+    let raf = 0;
+    let visible = true;
+    let disposed = false;
+
+    const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+
+    const measure = () => {
+      const width = field.clientWidth;
+      const height = field.clientHeight;
+      if (!width || !height) return;
+
+      centreX = width / 2;
+      centreY = height / 2;
+
+      const measured = nodes.map((node, index) => {
+        const nodeWidth = node.offsetWidth;
+        const nodeHeight = node.offsetHeight;
+        const topCentred = node.classList.contains("nexus-world-node--7");
+
+        // offsetLeft/Top are layout coordinates, unaffected by the animated child.
+        // The seventh card has a deliberate translateX(-50%) anchor offset.
+        const baseX = node.offsetLeft + nodeWidth / 2 - (topCentred ? nodeWidth / 2 : 0);
+        const baseY = node.offsetTop + nodeHeight / 2;
+
+        return {
+          node,
+          index,
+          baseX,
+          baseY,
+          width: nodeWidth,
+          height: nodeHeight,
+          lineX: 0,
+          lineY: centreY * (mobile ? 0.5 : 0.48),
+          phase: (index / nodes.length) * Math.PI * 2,
+        };
+      });
+
+      const maxHalfWidth = Math.max(...measured.map((item) => item.width / 2));
+      const maxHalfHeight = Math.max(...measured.map((item) => item.height / 2));
+      const core = field.querySelector<HTMLElement>(".nexus-world-core");
+      const coreWidth = core?.offsetWidth ?? (mobile ? 124 : 280);
+      const coreHeight = core?.offsetHeight ?? (mobile ? 124 : 280);
+      const edgePadding = mobile ? 12 : 22;
+      const coreGap = mobile ? 10 : 24;
+
+      const maxRadiusX = Math.max(0, width / 2 - maxHalfWidth - edgePadding);
+      const maxRadiusY = Math.max(0, height / 2 - maxHalfHeight - edgePadding);
+      const minRadiusX = coreWidth / 2 + maxHalfWidth + coreGap;
+      const minRadiusY = coreHeight / 2 + maxHalfHeight + coreGap;
+
+      // All cards use one shared ellipse. The CSS compact-card layout at tablet
+      // and phone widths keeps the minimum clearances feasible.
+      radiusX = Math.min(maxRadiusX, Math.max(minRadiusX, width * (mobile ? 0.36 : 0.35)));
+      radiusY = Math.min(maxRadiusY, Math.max(minRadiusY, height * (mobile ? 0.31 : 0.34)));
+
+      // Build a genuine, evenly spaced horizontal lineup without overlapping cards.
+      const availableLineWidth = Math.max(0, width - (mobile ? 24 : 48));
+      const naturalLineWidth = measured.reduce((sum, item) => sum + item.width, 0);
+      lineupScale = Math.min(
+        mobile ? 0.66 : 0.84,
+        Math.max(0.35, (availableLineWidth - lineupGap * (measured.length - 1)) / Math.max(1, naturalLineWidth)),
+      );
+      const totalLineWidth = naturalLineWidth * lineupScale + lineupGap * (measured.length - 1);
+      let cursor = (width - totalLineWidth) / 2;
+
+      geometry = measured.map((item) => {
+        const lineX = cursor + (item.width * lineupScale) / 2;
+        cursor += item.width * lineupScale + lineupGap;
+        return { ...item, lineX };
+      });
+
+      // Keep the SVG spokes attached to the same orbital coordinates as the cards.
+      const lines = field.querySelectorAll<SVGLineElement>(".nexus-world-connections line");
+      geometry.forEach(({ phase }, index) => {
+        const line = lines[index];
+        if (!line) return;
+        line.setAttribute("x1", "50");
+        line.setAttribute("y1", "50");
+        line.setAttribute("x2", (50 + Math.cos(phase) * (radiusX / width) * 100).toFixed(2));
+        line.setAttribute("y2", (50 + Math.sin(phase) * (radiusY / height) * 100).toFixed(2));
+      });
+    };
+
+    geometry = [];
+    measure();
 
     geometry.forEach(({ node }) => {
       const motion = node.querySelector<HTMLElement>(".nexus-world-node-motion");
       const orbit = node.querySelector<HTMLElement>(".nexus-world-node-orbit-motion");
-      if (!motion || !orbit) return;
-      motion.style.animation = "none";
-      motion.style.opacity = "1";
-      motion.style.transform = "none";
-      orbit.style.animation = "none";
-      orbit.style.transform = "translate3d(0,0,0) scale(1) rotateZ(0deg)";
+      if (motion) {
+        motion.style.animation = "none";
+        motion.style.opacity = "1";
+        motion.style.transform = "none";
+      }
+      if (orbit) {
+        orbit.style.animation = "none";
+        orbit.style.transform = "translate3d(0,0,0) scale(1) rotateY(0deg) rotateZ(0deg)";
+      }
     });
 
-    const ease = (t: number) => 1 - Math.pow(1 - t, 3);
-
     const tick = (now: number) => {
+      if (disposed) return;
       const elapsed = now - started;
 
       geometry.forEach(({ node, index, baseX, baseY, lineX, lineY, phase }) => {
@@ -113,56 +202,92 @@ export function NexusWorlds({ candidates }: Props) {
         const local = Math.max(0, elapsed - index * delayStep);
         let x = lineX - baseX;
         let y = lineY - baseY;
-        let rotation = index % 2 === 0 ? -28 : 28;
-        let scale = 0.82;
+        let rotationY = 0;
+        let rotationZ = 0;
+        let scale = lineupScale;
         let depth = 0.5;
 
         if (local >= lineupDuration) {
           const travelT = Math.min(1, (local - lineupDuration) / travelDuration);
           const p = ease(travelT);
-          const angle = phase;
-          const targetX = centreX + Math.cos(angle) * radiusX - baseX;
-          const targetY = centreY + Math.sin(angle) * radiusY - baseY;
+          const targetX = centreX + Math.cos(phase) * radiusX - baseX;
+          const targetY = centreY + Math.sin(phase) * radiusY - baseY;
+
           x = lineX - baseX + (targetX - (lineX - baseX)) * p;
           y = lineY - baseY + (targetY - (lineY - baseY)) * p;
-          rotation = (index % 2 === 0 ? -1 : 1) * (28 * (1 - p) + Math.cos(angle) * 2.2 * p);
-          scale = 0.82 + 0.10 * p;
+          rotationY = (index % 2 === 0 ? 1 : -1) * 360 * (1 - p);
+          rotationZ = (index % 2 === 0 ? -1 : 1) * (22 * (1 - p) + Math.cos(phase) * 2.2 * p);
+          scale = lineupScale + (0.92 - lineupScale) * p;
 
           if (travelT >= 1) {
-            const orbitT = (local - lineupDuration - travelDuration) / orbitDuration;
-            const a = phase + orbitT * Math.PI * 2;
-            x = centreX + Math.cos(a) * radiusX - baseX;
-            y = centreY + Math.sin(a) * radiusY - baseY;
-            depth = (Math.sin(a) + 1) / 2;
+            const orbitT = Math.max(0, local - lineupDuration - travelDuration) / orbitDuration;
+            const angle = phase + orbitT * Math.PI * 2;
+            x = centreX + Math.cos(angle) * radiusX - baseX;
+            y = centreY + Math.sin(angle) * radiusY - baseY;
+            depth = (Math.sin(angle) + 1) / 2;
             scale = 0.90 + depth * 0.12;
-            rotation = Math.cos(a) * 2.2;
+            rotationY = 0;
+            rotationZ = Math.cos(angle) * 2.2;
+            node.style.zIndex = String(20 + Math.round(depth * 20));
           }
+        } else {
+          node.style.zIndex = String(40 + index);
         }
 
-        orbit.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${scale.toFixed(3)}) rotateZ(${rotation.toFixed(2)}deg)`;
-        if (local >= lineupDuration + travelDuration) {
-          const a = phase + ((local - lineupDuration - travelDuration) / orbitDuration) * Math.PI * 2;
-          node.style.zIndex = String(20 + Math.round(((Math.sin(a) + 1) / 2) * 20));
-        } else {
-          node.style.zIndex = String(30 + index);
-        }
+        orbit.style.transform =
+          `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${scale.toFixed(3)}) rotateY(${rotationY.toFixed(2)}deg) rotateZ(${rotationZ.toFixed(2)}deg)`;
       });
 
-      raf = window.requestAnimationFrame(tick);
+      if (visible && !document.hidden) {
+        raf = window.requestAnimationFrame(tick);
+      } else {
+        raf = 0;
+      }
     };
 
     if (reduceMotion) {
       geometry.forEach(({ node, baseX, baseY, phase }) => {
         const orbit = node.querySelector<HTMLElement>(".nexus-world-node-orbit-motion");
         if (!orbit) return;
-        orbit.style.transform = `translate3d(${(centreX + Math.cos(phase) * radiusX - baseX).toFixed(2)}px,${(centreY + Math.sin(phase) * radiusY - baseY).toFixed(2)}px,0) scale(1) rotateZ(0deg)`;
+        orbit.style.transform = `translate3d(${(centreX + Math.cos(phase) * radiusX - baseX).toFixed(2)}px,${(centreY + Math.sin(phase) * radiusY - baseY).toFixed(2)}px,0) scale(1) rotateY(0deg) rotateZ(0deg)`;
       });
       return;
     }
 
+    const resizeObserver = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(() => measure())
+      : null;
+    resizeObserver?.observe(field);
+    window.addEventListener("resize", measure, { passive: true });
+
+    const visibilityObserver = typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(([entry]) => {
+          visible = Boolean(entry?.isIntersecting);
+          if (visible && !document.hidden && raf === 0) {
+            raf = window.requestAnimationFrame(tick);
+          }
+        }, { threshold: 0 })
+      : null;
+    visibilityObserver?.observe(field);
+
+    const handleVisibility = () => {
+      if (!document.hidden && visible && raf === 0) {
+        raf = window.requestAnimationFrame(tick);
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
     raf = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(raf);
-  }, [entered, worlds.length]);
+
+    return () => {
+      disposed = true;
+      if (raf) window.cancelAnimationFrame(raf);
+      resizeObserver?.disconnect();
+      visibilityObserver?.disconnect();
+      window.removeEventListener("resize", measure);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [entered, worldKey]);
 
   if (!worlds.length) return null;
 
