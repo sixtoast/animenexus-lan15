@@ -27,7 +27,7 @@ test("Coral OpenBone document includes every manifest layer exactly once", () =>
   assert.equal(doc.version, 1);
   assert.equal(doc.images.length, 15);
   assert.equal(doc.skeleton.slots.length, 15);
-  assert.equal(doc.skeleton.bones.length, 18);
+  assert.equal(doc.skeleton.bones.length, 17);
   assert.equal(doc.skeleton.skins.length, 1);
   assert.deepEqual(doc.animations.map((item) => item.name), [
     "idle", "wave", "curious", "sleep", "walk",
