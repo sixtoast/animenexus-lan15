@@ -94,7 +94,7 @@ function buildAnimations(input: any) {
       if (channels.rotate) addTrack(boneTracks, bone, "rotate", channels.rotate);
       if (channels.translateY) addTrack(boneTracks, bone, "translate", channels.translateY);
     }
-    const finalName = output.animations[name] ? name + "_generated" : name;
+    let finalName = name;\n    let suffix = 2;\n    while (output.animations[finalName]) finalName = name + "_generated_" + suffix++;
     output.animations[finalName] = { bones: boneTracks };
     report.push(finalName + ": " + matched + " matched bones");
   }
@@ -113,7 +113,7 @@ export default function LanternAnimationAuthorPage() {
     setError(""); setDone(false); setReport([]);
     try {
       const parsed = JSON.parse(await file.text());
-      if (!Array.isArray(parsed.bones) || !parsed.animations) throw new Error("This does not look like a Spine/Rigby2D skeleton JSON export.");
+      if (!Array.isArray(parsed.bones)) throw new Error("This does not look like a Spine/Rigby2D skeleton JSON export.");
       setSource(parsed); setFileName(file.name);
     } catch(e) { setSource(null); setError(e instanceof Error ? e.message : "Could not read that JSON file."); }
   }
@@ -137,7 +137,7 @@ export default function LanternAnimationAuthorPage() {
         <input type="file" accept=".json,application/json" onChange={e=>loadFile(e.target.files?.[0])} style={{display:"block",marginTop:14,maxWidth:"100%"}}/>
       </label>
       {source&&<section style={{marginTop:16,padding:18,border:"1px solid #3a2c40",borderRadius:14,background:"#211a27"}}>
-        <strong>Rig loaded · {boneNames.length} bones · {Object.keys(source.animations).length} existing animations</strong>
+        <strong>Rig loaded · {boneNames.length} bones · {Object.keys(source.animations ?? {}).length} existing animations</strong>
         <p style={{fontSize:13,color:"#c9bdc8"}}>Detected bones: {boneNames.slice(0,28).join(", ")}{boneNames.length>28?"…":""}</p>
         <button onClick={download} style={{width:"100%",minHeight:52,border:0,borderRadius:12,background:"#ffb087",color:"#21151a",fontWeight:800,fontSize:15}}>Generate animation JSON</button>
       </section>}
