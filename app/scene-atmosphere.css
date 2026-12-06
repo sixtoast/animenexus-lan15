@@ -1,0 +1,86 @@
+/**
+ * Scene Atmosphere — adaptive cinematic shell.
+ * When data-scene-active is set on <html>, the UI tints toward the open anime.
+ */
+
+html[data-scene-active="true"] {
+  --color-accent: var(--scene-accent, var(--color-accent));
+  --color-accent-rgb: var(--scene-accent-rgb, var(--color-accent-rgb));
+  --color-accent-soft: var(--scene-accent-soft, var(--color-accent-soft));
+  --color-accent-glow: var(--scene-accent-glow, var(--color-accent-glow));
+  --color-accent-border: rgba(var(--scene-accent-rgb, 255, 176, 135), 0.18);
+  --color-accent-border-strong: rgba(var(--scene-accent-rgb, 255, 176, 135), 0.34);
+  --body-wash-1: var(--scene-wash, var(--body-wash-1));
+  --body-wash-2: rgba(var(--scene-accent-rgb, 255, 176, 135), 0.06);
+  --focus-ring: 0 0 0 2px var(--color-primary), 0 0 0 4px var(--scene-accent, var(--color-accent));
+}
+
+/* Soft ambient field behind content while a scene is active */
+html[data-scene-active="true"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(
+      ellipse 80% 55% at 15% 0%,
+      var(--scene-wash, transparent) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 60% 40% at 90% 10%,
+      rgba(var(--scene-accent-rgb, 255, 176, 135), 0.07) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse 50% 35% at 50% 100%,
+      rgba(var(--scene-deep-rgb, 12, 10, 15), 0.9) 0%,
+      transparent 60%
+    );
+  transition: opacity 600ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+  opacity: 1;
+}
+
+html[data-scene-active="true"] .app-shell,
+html[data-scene-active="true"] .navbar {
+  position: relative;
+  z-index: 1;
+}
+
+/* Detail cover inherits scene glow */
+html[data-scene-active="true"] .detail-cover-material__aura {
+  background: radial-gradient(
+    circle at 40% 30%,
+    var(--scene-accent-glow, transparent),
+    transparent 70%
+  );
+  opacity: 0.85;
+  filter: blur(28px);
+}
+
+html[data-scene-active="true"] .detail-hero,
+html[data-scene-active="true"] .anime-detail {
+  --local-accent: var(--scene-accent);
+}
+
+/* Cards gently respond when a scene is live */
+html[data-scene-active="true"] .anime-card:hover {
+  border-color: rgba(var(--scene-accent-rgb, 255, 176, 135), 0.4);
+  box-shadow:
+    0 24px 48px rgba(0, 0, 0, 0.42),
+    0 0 36px var(--scene-accent-soft, transparent);
+}
+
+/* Nav accent underline / active states */
+html[data-scene-active="true"] .nav-links a.active::after,
+html[data-scene-active="true"] .nx-nav-indicator {
+  background: var(--scene-accent);
+}
+
+/* Reduce motion: still tint, no extra blur animation */
+@media (prefers-reduced-motion: reduce) {
+  html[data-scene-active="true"] body::before {
+    transition: none;
+  }
+}

@@ -1,0 +1,276 @@
+/**
+ * UI Redesign — cinematic restraint layer.
+ * Fixes hierarchy noise, spacing rhythm, excessive motion, mobile density.
+ */
+
+.nexus-home {
+  --section-gap: clamp(40px, 8vw, 88px);
+}
+
+.nexus-opening {
+  min-height: min(78vh, 820px);
+  padding-top: clamp(48px, 10vh, 96px);
+  padding-bottom: clamp(32px, 6vh, 64px);
+}
+
+.nexus-opening-top {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.55;
+  gap: 16px;
+}
+
+.nexus-opening-copy h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 7vw, 4.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  max-width: 12ch;
+}
+
+.nexus-opening-copy h1 em {
+  font-style: italic;
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+.nexus-opening-lead {
+  max-width: 36ch;
+  color: var(--color-text-muted);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  margin-top: 14px;
+}
+
+.nexus-kicker {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.nexus-scene-divider {
+  display: none !important;
+}
+
+.nexus-band-label,
+.nexus-worlds-heading > div > span:first-child,
+.nexus-section-heading span,
+.nexus-opening-signal {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.5;
+  font-weight: 600;
+}
+
+.nexus-opening-signal {
+  display: none;
+}
+
+.nexus-opening-rail {
+  opacity: 0.35;
+}
+
+.nexus-intent-band,
+.nexus-primary-band,
+.nexus-worlds-section,
+.nexus-index,
+.nexus-rails,
+.nexus-catalog {
+  margin-top: var(--section-gap);
+  margin-bottom: 0;
+}
+
+.nexus-intent-layout h2,
+.nexus-worlds-heading h2,
+.nexus-section-heading h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.5vw, 2.4rem);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.nexus-intent-layout h2 em,
+.nexus-worlds-heading h2 em {
+  color: var(--color-accent);
+  font-style: italic;
+}
+
+.anime-card {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 236, 220, 0.07);
+  background: linear-gradient(165deg, rgba(28, 22, 30, 0.95), rgba(10, 8, 12, 0.98));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+  transition:
+    transform 280ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+    box-shadow 280ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+    border-color 220ms ease;
+  will-change: transform;
+}
+
+.anime-card:hover {
+  transform: translateY(-6px) scale(1.01);
+  border-color: var(--color-accent-border-strong);
+  box-shadow:
+    0 22px 44px rgba(0, 0, 0, 0.45),
+    0 0 28px var(--color-accent-soft);
+}
+
+.anime-card img {
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
+.anime-card .card-body {
+  padding: 10px 12px 14px;
+}
+
+.anime-card .card-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+}
+
+.nexus-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text);
+  transition:
+    background 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    transform 200ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.nexus-button:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  transform: translateY(-1px);
+}
+
+.nexus-button--solid {
+  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-muted, var(--color-accent)));
+  color: #1a100c;
+  border-color: transparent;
+  font-weight: 700;
+}
+
+.nexus-button--solid:hover {
+  color: #1a100c;
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.navbar {
+  backdrop-filter: blur(16px) saturate(1.35);
+  background: color-mix(in srgb, var(--color-primary) 78%, transparent);
+  border-bottom: 1px solid rgba(255, 236, 220, 0.06);
+  padding: 10px 0;
+}
+
+.nav-links a {
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .grid-enter {
+    animation: nx-card-in 480ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) both;
+  }
+}
+
+@keyframes nx-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.anime-grid > *:nth-child(n + 13) {
+  animation-delay: 0ms !important;
+}
+
+.anime-grid > *:nth-child(1) { animation-delay: 0ms; }
+.anime-grid > *:nth-child(2) { animation-delay: 30ms; }
+.anime-grid > *:nth-child(3) { animation-delay: 60ms; }
+.anime-grid > *:nth-child(4) { animation-delay: 90ms; }
+.anime-grid > *:nth-child(5) { animation-delay: 120ms; }
+.anime-grid > *:nth-child(6) { animation-delay: 150ms; }
+.anime-grid > *:nth-child(7) { animation-delay: 180ms; }
+.anime-grid > *:nth-child(8) { animation-delay: 210ms; }
+
+@media (max-width: 640px) {
+  .nexus-opening {
+    min-height: auto;
+    padding-top: 36px;
+    padding-bottom: 28px;
+  }
+
+  .nexus-opening-copy h1 {
+    font-size: clamp(2.1rem, 9vw, 2.8rem);
+    max-width: none;
+  }
+
+  .nexus-opening-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .nexus-button {
+    justify-content: center;
+  }
+
+  .anime-grid {
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 10px;
+  }
+
+  .anime-card:hover {
+    transform: none;
+  }
+
+  .site-footer {
+    padding-bottom: calc(28px + var(--dock-h, 64px) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .nexus-home {
+    --section-gap: 36px;
+  }
+}
+
+.cinema-motion-layer,
+[data-cinema-layer] {
+  contain: layout paint;
+}
+
+.anime-card img {
+  content-visibility: auto;
+}
+
+.site-footer {
+  margin-top: 56px;
+  padding: 24px 0 36px;
+  border-top: 1px solid rgba(255, 236, 220, 0.06);
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
