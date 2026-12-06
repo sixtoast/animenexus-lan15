@@ -285,6 +285,14 @@ export default function MascotRigPrepPage() {
             {layers.map(layer=><div key={layer.id} style={{display:"flex",alignItems:"center",gap:8,fontSize:13,color:"#e5dce6"}}><span style={{width:7,height:7,borderRadius:9,background:"#ffb087",flexShrink:0}}/>{layer.id}</div>)}
           </div>
         </div>
+        <div style={{background:"#211a27",border:"1px solid #3a2c40",borderRadius:16,padding:18,marginTop:12}}>
+          <h2 style={{fontSize:18,margin:"0 0 8px"}}>Generated facial alternates</h2>
+          <p style={{fontSize:13,color:"#c9bdc8",lineHeight:1.55,margin:"0 0 10px"}}>Four transparent additions, made without replacing the original drawings:</p>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:8}}>
+            {["Right eye · closed","Left eye · closed","Mouth · A shape","Mouth · O shape"].map(label=><div key={label} style={{fontSize:13,color:"#e5dce6",padding:"9px 10px",borderRadius:9,background:"#17121b"}}>{label}</div>)}
+          </div>
+          <p style={{fontSize:12,color:"#b6a8b9",lineHeight:1.5,margin:"10px 0 0"}}>These are first-pass vector drawings. They must be checked in the assembled rig before the blink and speech clips are accepted.</p>
+        </div>
         <button disabled={busy} onClick={buildPack} style={{marginTop:20,width:"100%",minHeight:54,border:0,borderRadius:12,background:busy?"#756879":"#ffb087",color:"#21151a",fontSize:16,fontWeight:800,cursor:busy?"wait":"pointer"}}>
           {busy ? "Preparing artwork…" : "Generate aligned artwork pack"}
         </button>
