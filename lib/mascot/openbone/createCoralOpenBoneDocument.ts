@@ -1,4 +1,4 @@
-import type { OpenBoneDocument } from "@openbone/core";
+import type { Curve, OpenBoneDocument } from "@openbone/core";
 export type CoralLayerId =
   | "leg-left" | "leg-right" | "arm-left" | "arm-right" | "body" | "bow"
   | "hood-back" | "hair-back" | "face-base" | "brows" | "eye-left"
@@ -100,7 +100,7 @@ function animation(
     target: "bone";
     id: string;
     property: "x" | "y" | "rotation" | "scaleX" | "scaleY" | "shearX" | "shearY";
-    keys: Array<{ time: number; value: number; curve?: string | number[] }>;
+    keys: Array<{ time: number; value: number; curve: Curve }>;
   }>,
 ) {
   return {
