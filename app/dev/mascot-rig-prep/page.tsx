@@ -72,13 +72,13 @@ function zipStore(files: Array<{ name: string; data: Uint8Array }>) {
     const header = new Uint8Array(30 + name.length);
     const h = new DataView(header.buffer);
     u32(h,0,0x04034b50); u16(h,4,20); u16(h,6,0x0800); u16(h,8,0);
-    u16(h,10,0); u16(h,12,0); u32(h,14,crc); u32(h,18,file.data.length); u32(h,22,file.data.length);
+    u16(h,10,0); u16(h,12,0x21); u32(h,14,crc); u32(h,18,file.data.length); u32(h,22,file.data.length);
     u16(h,26,name.length); u16(h,28,0); header.set(name,30);
     local.push(header,file.data);
     const entry = new Uint8Array(46 + name.length);
     const e = new DataView(entry.buffer);
     u32(e,0,0x02014b50); u16(e,4,20); u16(e,6,20); u16(e,8,0x0800); u16(e,10,0);
-    u16(e,12,0); u16(e,14,0); u32(e,16,crc); u32(e,20,file.data.length); u32(e,24,file.data.length);
+    u16(e,12,0); u16(e,14,0x21); u32(e,16,crc); u32(e,20,file.data.length); u32(e,24,file.data.length);
     u16(e,28,name.length); u16(e,30,0); u16(e,32,0); u16(e,34,0); u16(e,36,0); u32(e,38,0); u32(e,42,offset);
     entry.set(name,46); central.push(entry);
     offset += header.length + file.data.length;
