@@ -1,6 +1,4 @@
 import type { OpenBoneDocument } from "@openbone/core";
-import layerManifest from "../../../components/mascot2d/layers.json";
-
 export type CoralLayerId =
   | "leg-left" | "leg-right" | "arm-left" | "arm-right" | "body" | "bow"
   | "hood-back" | "hair-back" | "face-base" | "brows" | "eye-left"
@@ -8,14 +6,24 @@ export type CoralLayerId =
 
 export type CoralImageSources = Record<CoralLayerId, string>;
 
-type Layer = (typeof layerManifest.layers)[number];
+type Layer = {
+  id: CoralLayerId;
+  sourceRect: number[];
+  targetRect: number[];
+  pivot: number[];
+  parent: string;
+  z: number;
+};
+export type CoralLayerManifest = {
+  canvas: { width: number; height: number };
+  layers: Layer[];
+};
 type Point = readonly [number, number];
 type Rect = readonly [number, number, number, number];
 
-const CANVAS = layerManifest.canvas;
 const BODY_PIVOT: Point = [512, 650];
 const HEAD_PIVOT: Point = [512, 620];
-const ROOT_PIVOT: Point = [512, CANVAS.height];
+const ROOT_PIVOT: Point = [512, canvas.height];
 const PIVOTS: Record<string, Point> = {
   body: BODY_PIVOT,
   head: HEAD_PIVOT,
@@ -61,10 +69,10 @@ function makeMesh(layer: Layer) {
   const right = tx + tw - px;
   const top = py - ty;
   const bottom = py - ty - th;
-  const u0 = sx / CANVAS.width;
-  const u1 = (sx + sw) / CANVAS.width;
-  const v0 = sy / CANVAS.height;
-  const v1 = (sy + sh) / CANVAS.height;
+  const u0 = sx / canvas.width;
+  const u1 = (sx + sw) / canvas.width;
+  const v0 = sy / canvas.height;
+  const v1 = (sy + sh) / canvas.height;
 
   return {
     type: "mesh" as const,
@@ -109,14 +117,16 @@ const ease = [0.42, 0, 0.58, 1];
 
 export function createCoralOpenBoneDocument(
   sources: CoralImageSources,
+  manifest: CoralLayerManifest,
 ): OpenBoneDocument {
-  const layers = [...layerManifest.layers].sort((a, b) => a.z - b.z) as Layer[];
+  const canvas = manifest.canvas;
+  const layers = [...manifest.layers].sort((a, b) => a.z - b.z);
   const images = layers.map((layer) => ({
     id: imageId(layer.id),
     name: layer.id,
     src: sources[layer.id as CoralLayerId],
-    width: CANVAS.width,
-    height: CANVAS.height,
+    width: canvas.width,
+    height: canvas.height,
   }));
 
   const bones = [
@@ -323,10 +333,10 @@ export function createCoralOpenBoneDocument(
     format: "openbone",
     version: 1,
     name: "Lantern-ko Coral Motion Lab",
-    width: CANVAS.width,
-    height: CANVAS.height,
+    width: canvas.width,
+    height: canvas.height,
     originX: 512,
-    originY: CANVAS.height,
+    originY: canvas.height,
     background: null,
     fps: 60,
     images,
