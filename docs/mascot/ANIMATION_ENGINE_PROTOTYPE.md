@@ -150,3 +150,25 @@ A candidate only advances beyond prototype if:
 ## Scope guard
 
 This prototype is not permission to redesign Lantern-ko, replace her personality/AI, change production behaviour, merge to `main`, or deploy to production. Preserve existing mascot files and assets unless a later, explicit implementation step requires a new file.
+
+
+## Browser-based animation authoring update
+
+Two private authoring routes now exist on this branch:
+
+- `/dev/mascot-rig-prep`: aligns the existing 15 PNG layers into same-size images and packages them for the Rigby2D importer.
+- `/dev/mascot-animation-author`: accepts the exported skeleton JSON, matches the rig's actual bone names, and writes an initial set of six animation clips without changing existing animations.
+
+The first motion set is specified in [LANTERN_KO_FIRST_ANIMATION_SET.md](./LANTERN_KO_FIRST_ANIMATION_SET.md). It covers idle, listen, think, happy, surprised and wave. The amplitudes and rotation signs are provisional and must be checked against the actual rig. The tool deliberately does not fake blinking or lip-sync because the current artwork does not contain eye-closure or alternate mouth drawings.
+
+### MCP availability caveat
+
+Rigby2D's MCP server is documented as a local Node.js process (Node 20+) operating on files in local workspace folders. That is useful when a desktop environment is available, but it is not a viable setup requirement for an iPhone-only owner. The branch therefore includes a browser-side JSON animation authoring route instead. We can use the editor once to create/export the rig, then generate and iterate the animation data in the browser without asking the owner to hand-key frames.
+
+### Current validation state
+
+- Both authoring pages are committed to this branch.
+- The source changes have not yet been typechecked or run in a Vercel preview.
+- Vercel preview deployment was previously blocked by the team's daily free deployment quota. This has not been re-tested since the last attempt.
+- No production files, main-branch files, mascot source artwork, or deployments have been changed.
+- The animation JSON generator has not yet been run against a real Lantern-ko AutoRig export. Its output is a starting pass, not an approved animation set.
