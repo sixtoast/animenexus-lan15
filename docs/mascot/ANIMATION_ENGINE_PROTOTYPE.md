@@ -24,7 +24,17 @@ The existing implementation is more substantial than a simple sprite:
 
 This means we should not add another behaviour/AI framework. The target is a better authored rig, deformation, animation blending, and a renderer that can be driven by the existing mascot state.
 
-## Candidate engines
+## Rigby2D research update
+
+Rigby2D has a particularly useful feature we initially missed: its own AutoRig and MCP authoring pipeline. Its AutoRig implementation can turn separately named image layers into a skeleton, weighted meshes, IK, and face/hair bones. The MCP server can then inspect the rig, add/edit bones, generate animation keys in batches, sample poses, validate projects, lint animations, and export sprite sheets. This is much closer to the desired workflow than asking the owner to animate by hand.
+
+Relevant official documentation:
+- https://github.com/jaisurya-dev-art/rigby2d/blob/develop/docs/autorig.md
+- https://github.com/jaisurya-dev-art/rigby2d/blob/develop/docs/mcp.md
+- https://github.com/jaisurya-dev-art/rigby2d/blob/develop/docs/importing-art.md
+- https://github.com/jaisurya-dev-art/rigby2d/blob/develop/docs/export.md
+
+The repository is dual-licensed MIT OR Apache-2.0, and the PixiJS runtime package declares the same dual licence. The project is still 0.6.x / public beta, so pin versions and keep a fallback renderer.
 
 ### A. Rigby2D + PixiJS 8
 
@@ -69,6 +79,19 @@ Risks to validate:
 ### C. Existing Rive dependency
 
 The repository already has `@rive-app/react-canvas`. Rive could provide a high-quality state-machine-driven renderer if we can author a compatible rig and export it. It is not selected yet: authoring/export terms, mobile browser authoring, asset portability, and long-term licensing need a separate check. Do not add a Rive asset or change the current renderer until those are resolved.
+
+## Current artwork preparation
+
+A private development utility now exists at `/dev/mascot-rig-prep` on this branch. It uses the existing 15 Coral PNG layers and `layers.json` transforms to create full-canvas 1024 × 1536 PNGs in a ZIP, ready for Rigby2D's PNG-layer import and AutoRig workflow. It does not modify the original artwork or production assets.
+
+Important artwork limitations recorded in the generated ZIP:
+- The brows are one combined layer.
+- There is only one closed-smile mouth image, not a viseme set.
+- There are no separate forearm/hand or thigh/shin/foot source images; AutoRig must infer and split whole arm/leg layers.
+- The `layers.json` layout is explicitly described by its authoring README as a suggested starting layout, not a tested rig. The first assembly must be visually checked before animation work proceeds.
+- The layer filenames convert viewer-relative left/right into Rigby2D's character-relative convention.
+
+The preparation route has been committed but is not yet verified in a Vercel preview. Vercel's deployment API currently rejects new deployments because the team's free daily deployment quota has been exceeded. Do not claim the page has been preview-tested until a new deployment is available.
 
 ## Prototype decision
 
@@ -116,12 +139,13 @@ A candidate only advances beyond prototype if:
 
 ## Next implementation steps
 
-1. Confirm iPhone touch authoring in Rigby2D and Bone 2D.
-2. Export a tiny test rig from each candidate, ideally using a small subset of Lantern-ko's existing layered artwork.
-3. Add a private/dev-only comparison route on this branch; do not register it in production navigation.
-4. Implement a renderer adapter and side-by-side controls only after a candidate export exists.
-5. Run typecheck, lint, tests and Vercel preview checks.
-6. Keep this branch isolated until the user approves a visual comparison.
+1. Restore Vercel preview deployments when the team's daily deployment quota permits, then test `/dev/mascot-rig-prep` on iPhone Safari.
+2. Generate and download the aligned PNG layer pack; import all PNGs together in Rigby2D and run AutoRig. This is a one-step rig generation, not manual animation.
+3. Visually inspect the generated setup pose and correct only obvious joint/overlap issues.
+4. Export the Rigby2D work file or skeleton JSON + atlas + PNG; upload the result so the rig and its coordinates can be inspected.
+5. Generate a first animation set programmatically (idle, blink, look, listen, think, happy, surprised, walk, wave) and validate/lint/sample poses.
+6. Integrate the pinned PixiJS runtime behind a feature-flagged adapter only after the rig and animations look good.
+7. Run typecheck, lint, tests and iPhone Safari performance checks. Keep the branch isolated until the user approves a visual comparison.
 
 ## Scope guard
 
