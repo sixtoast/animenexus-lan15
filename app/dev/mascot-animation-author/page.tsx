@@ -58,7 +58,7 @@ const aliases: Record<string, string[]> = {
   hip: ["hip","pelvis","waist"],
   chest: ["chest","torso","body"],
   head: ["head","skull","face"],
-  hair: ["hair","hair-back","hair-back","hood-back"],
+  hair: ["hair","hair-back","hood-back"],
   "hair-front": ["hair-front","fringe","bangs"],
   bow: ["bow"],
   lantern: ["lantern"],
