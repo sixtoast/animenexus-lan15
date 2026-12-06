@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 
 type Bone = { name: string; parent?: string };
 type Key = { time: number; value?: number; x?: number; y?: number; curve?: string };
-type Motion = { duration: number; tracks: Record<string, { rotate?: [number, number][]; translateY?: [number, number][]; scaleY?: [number, number][] }> };
+type Motion = { duration: number; tracks: Record<string, { rotate?: [number, number][]; translateY?: [number, number][] }> };
 
 const motions: Record<string, Motion> = {
   lantern_idle: { duration: 4, tracks: {
@@ -125,7 +125,7 @@ export default function LanternAnimationAuthorPage() {
     const blob = new Blob([JSON.stringify(output,null,2)],{type:"application/json"});
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href=url; a.download=fileName.replace(/\.json$/i,"") + "-lantern-ko-animations.json";
-    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(()=>URL.revokeObjectURL(url),30000);
     setReport(report); setDone(true);
   }
   return <main style={{minHeight:"100vh",background:"#100d14",color:"#faf6f1",padding:"clamp(20px,5vw,48px)"}}>
