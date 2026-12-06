@@ -275,9 +275,9 @@ export default function MascotRigPrepPage() {
       <div style={{maxWidth:760,margin:"0 auto"}}>
         <p style={{color:"#ffb087",fontSize:12,letterSpacing:2,textTransform:"uppercase",fontWeight:700}}>Anime Nexus · private development tool</p>
         <h1 style={{fontSize:"clamp(30px,6vw,48px)",lineHeight:1.05,margin:"12px 0"}}>Prepare Lantern-ko for AutoRig</h1>
-        <p style={{color:"#c9bdc8",lineHeight:1.65}}>I’ve mapped the existing 15 artwork layers into one shared canvas. This tool aligns them automatically and packages them for Rigby2D. You do not need to draw, rig, or animate anything here.</p>
+        <p style={{color:"#c9bdc8",lineHeight:1.65}}>I’ve mapped the existing 15 artwork layers into one shared canvas and added four small facial alternates for blinking and speech. The original artwork remains unchanged. You do not need to draw, rig, or animate anything here.</p>
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:10,margin:"24px 0"}}>
-          {[["15","separate artwork layers"],["1024 × 1536","shared canvas"],["0","manual animation steps"]].map(([value,label])=><div key={label} style={{background:"#211a27",border:"1px solid #3a2c40",borderRadius:14,padding:16}}><strong style={{fontSize:24,color:"#ffb087"}}>{value}</strong><p style={{fontSize:13,color:"#c9bdc8",margin:"6px 0 0"}}>{label}</p></div>)}
+          {[["15 + 4","original + generated face layers"],["1024 × 1536","shared canvas"],["0","manual animation steps"]].map(([value,label])=><div key={label} style={{background:"#211a27",border:"1px solid #3a2c40",borderRadius:14,padding:16}}><strong style={{fontSize:24,color:"#ffb087"}}>{value}</strong><p style={{fontSize:13,color:"#c9bdc8",margin:"6px 0 0"}}>{label}</p></div>)}
         </div>
         <div style={{background:"#211a27",border:"1px solid #3a2c40",borderRadius:16,padding:18}}>
           <h2 style={{fontSize:18,margin:"0 0 12px"}}>Included layers</h2>
