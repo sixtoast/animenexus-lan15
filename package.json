@@ -25,7 +25,10 @@
     "react-dom": "19.0.1",
     "three": "^0.175.0",
     "web-push": "^3.6.7",
-    "zustand": "^5.0.3"
+    "zustand": "^5.0.3",
+    "@openbone/core": "0.4.18",
+    "@openbone/runtime": "0.4.18",
+    "@openbone/three": "0.4.18"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
