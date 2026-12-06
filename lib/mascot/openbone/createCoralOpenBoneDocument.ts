@@ -6,20 +6,20 @@ export type CoralLayerId =
 
 export type CoralImageSources = Record<CoralLayerId, string>;
 
+type Point = [number, number];
+type Rect = [number, number, number, number];
 type Layer = {
   id: CoralLayerId;
-  sourceRect: number[];
-  targetRect: number[];
-  pivot: number[];
+  file: string;
+  sourceRect: Rect;
+  targetRect: Rect;
+  pivot: Point;
   parent: string;
-  z: number;
 };
 export type CoralLayerManifest = {
   canvas: { width: number; height: number };
   layers: Layer[];
 };
-type Point = readonly [number, number];
-type Rect = readonly [number, number, number, number];
 
 const BODY_PIVOT: Point = [512, 650];
 const HEAD_PIVOT: Point = [512, 620];
@@ -60,9 +60,9 @@ function makeBone(
 }
 
 function makeMesh(layer: Layer, canvas: { width: number; height: number }) {
-  const [sx, sy, sw, sh] = layer.sourceRect as Rect;
-  const [tx, ty, tw, th] = layer.targetRect as Rect;
-  const [px, py] = layer.pivot as Point;
+  const [sx, sy, sw, sh] = layer.sourceRect;
+  const [tx, ty, tw, th] = layer.targetRect;
+  const [px, py] = layer.pivot;
 
   const left = tx - px;
   const right = tx + tw - px;
@@ -112,7 +112,7 @@ function animation(
   };
 }
 
-const ease = [0.42, 0, 0.58, 1];
+const ease: [number, number, number, number] = [0.42, 0, 0.58, 1];
 
 export function createCoralOpenBoneDocument(
   sources: CoralImageSources,
@@ -120,7 +120,14 @@ export function createCoralOpenBoneDocument(
 ): OpenBoneDocument {
   const canvas = manifest.canvas;
   const rootPivot: Point = [512, canvas.height];
-  const layers = [...manifest.layers].sort((a, b) => a.z - b.z);
+  const drawOrder: CoralLayerId[] = [
+    "leg-left", "leg-right", "body", "arm-left", "arm-right", "bow",
+    "hood-back", "hair-back", "face-base", "brows", "eye-left", "eye-right",
+    "mouth", "hair-front", "lantern",
+  ];
+  const layers = [...manifest.layers].sort(
+    (a, b) => drawOrder.indexOf(a.id) - drawOrder.indexOf(b.id),
+  );
   const images = layers.map((layer) => ({
     id: imageId(layer.id),
     name: layer.id,
@@ -139,7 +146,7 @@ export function createCoralOpenBoneDocument(
     if (layer.id === "body") continue;
     const parent = boneParent(layer);
     const parentPivot = parent ? (PIVOTS[parent] ?? (parent === "head" ? HEAD_PIVOT : BODY_PIVOT)) : rootPivot;
-    bones.push(makeBone(layer.id, parent, localPivot(layer.pivot as Point, parentPivot)));
+    bones.push(makeBone(layer.id, parent, localPivot(layer.pivot, parentPivot)));
   }
 
   const slots = layers.map((layer) => ({
