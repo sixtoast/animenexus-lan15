@@ -20,6 +20,7 @@ import legLeft from "../../components/mascot2d/leg-left.png";
 import legRight from "../../components/mascot2d/leg-right.png";
 import mouth from "../../components/mascot2d/mouth.png";
 
+import layerManifest from "../../components/mascot2d/layers.json";
 import {
   createCoralOpenBoneDocument,
   type CoralImageSources,
@@ -43,7 +44,7 @@ const SOURCES: CoralImageSources = {
   lantern: lantern.src,
 };
 
-const DOCUMENT = createCoralOpenBoneDocument(SOURCES);
+const DOCUMENT = createCoralOpenBoneDocument(SOURCES, layerManifest);
 const ONE_SHOT_DURATIONS: Record<string, number> = { wave: 1.65, curious: 1.8 };
 
 type Props = {
