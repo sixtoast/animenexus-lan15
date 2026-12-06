@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { parseDocument } from "@openbone/core";
 import { OpenBoneInstance } from "@openbone/runtime";
 import { createCoralOpenBoneDocument, type CoralImageSources } from "../../lib/mascot/openbone/createCoralOpenBoneDocument";
 
@@ -53,7 +54,8 @@ test("Coral OpenBone mesh attachments use valid quad geometry and source UVs", (
 });
 
 test("OpenBone runtime can pose the Coral rig and sample its animations", () => {
-  const doc = createCoralOpenBoneDocument(sources);
+  const source = createCoralOpenBoneDocument(sources);
+  const doc = parseDocument(new TextEncoder().encode(JSON.stringify(source)));
   const instance = new OpenBoneInstance(doc);
 
   instance.play("idle");
