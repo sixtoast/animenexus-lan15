@@ -23,7 +23,6 @@ type Rect = readonly [number, number, number, number];
 
 const BODY_PIVOT: Point = [512, 650];
 const HEAD_PIVOT: Point = [512, 620];
-const ROOT_PIVOT: Point = [512, canvas.height];
 const PIVOTS: Record<string, Point> = {
   body: BODY_PIVOT,
   head: HEAD_PIVOT,
@@ -60,7 +59,7 @@ function makeBone(
   };
 }
 
-function makeMesh(layer: Layer) {
+function makeMesh(layer: Layer, canvas: { width: number; height: number }) {
   const [sx, sy, sw, sh] = layer.sourceRect as Rect;
   const [tx, ty, tw, th] = layer.targetRect as Rect;
   const [px, py] = layer.pivot as Point;
@@ -120,6 +119,7 @@ export function createCoralOpenBoneDocument(
   manifest: CoralLayerManifest,
 ): OpenBoneDocument {
   const canvas = manifest.canvas;
+  const rootPivot: Point = [512, canvas.height];
   const layers = [...manifest.layers].sort((a, b) => a.z - b.z);
   const images = layers.map((layer) => ({
     id: imageId(layer.id),
@@ -131,14 +131,14 @@ export function createCoralOpenBoneDocument(
 
   const bones = [
     makeBone("root", null, { x: 0, y: 0 }),
-    makeBone("body", "root", localPivot(BODY_PIVOT, ROOT_PIVOT), 280),
+    makeBone("body", "root", localPivot(BODY_PIVOT, rootPivot), 280),
     makeBone("head", "body", localPivot(HEAD_PIVOT, BODY_PIVOT), 180),
   ];
 
   for (const layer of layers) {
     if (layer.id === "body") continue;
     const parent = boneParent(layer);
-    const parentPivot = parent ? (PIVOTS[parent] ?? (parent === "head" ? HEAD_PIVOT : BODY_PIVOT)) : ROOT_PIVOT;
+    const parentPivot = parent ? (PIVOTS[parent] ?? (parent === "head" ? HEAD_PIVOT : BODY_PIVOT)) : rootPivot;
     bones.push(makeBone(layer.id, parent, localPivot(layer.pivot as Point, parentPivot)));
   }
 
@@ -152,7 +152,7 @@ export function createCoralOpenBoneDocument(
   }));
 
   const attachments = Object.fromEntries(
-    layers.map((layer) => [slotId(layer.id), { [layer.id]: makeMesh(layer) }]),
+    layers.map((layer) => [slotId(layer.id), { [layer.id]: makeMesh(layer, canvas) }]),
   );
 
   const body = boneId("body");
