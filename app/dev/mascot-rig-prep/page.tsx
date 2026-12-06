@@ -99,6 +99,91 @@ function zipStore(files: Array<{ name: string; data: Uint8Array }>) {
   return new Blob([zipBuffer], { type: "application/zip" });
 }
 
+function canvasFacialVariant(kind: "eye-r-closed" | "eye-l-closed" | "mouth-a" | "mouth-o") {
+  return new Promise<Uint8Array>((resolve, reject) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 1536;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return reject(new Error("Canvas is unavailable in this browser."));
+
+    if (kind === "eye-r-closed" || kind === "eye-l-closed") {
+      const x = kind === "eye-r-closed" ? 344 : 554;
+      const y = 440;
+      const w = 120;
+      const h = 99;
+      const mirror = kind === "eye-r-closed";
+      ctx.save();
+      if (mirror) {
+        ctx.translate(x + w, y);
+        ctx.scale(-1, 1);
+      } else {
+        ctx.translate(x, y);
+      }
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#39232d";
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(12, 57);
+      ctx.bezierCurveTo(31, 35, 82, 27, 108, 55);
+      ctx.stroke();
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(13, 56);
+      ctx.lineTo(3, 43);
+      ctx.moveTo(19, 50);
+      ctx.lineTo(13, 35);
+      ctx.moveTo(26, 44);
+      ctx.lineTo(23, 31);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,176,135,.78)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(30, 61);
+      ctx.quadraticCurveTo(61, 43, 91, 59);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      const x = 488;
+      const y = 566;
+      ctx.save();
+      ctx.lineJoin = "round";
+      if (kind === "mouth-a") {
+        ctx.fillStyle = "#38212b";
+        ctx.beginPath();
+        ctx.ellipse(x + 21.5, y + 13, 10.5, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#d97878";
+        ctx.beginPath();
+        ctx.ellipse(x + 21.5, y + 18, 6.5, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,220,205,.8)";
+        ctx.beginPath();
+        ctx.ellipse(x + 18, y + 5, 3, 2, -.35, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = "#38212b";
+        ctx.lineWidth = 3.2;
+        ctx.fillStyle = "#38212b";
+        ctx.beginPath();
+        ctx.ellipse(x + 21.5, y + 12, 8.5, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#d97878";
+        ctx.beginPath();
+        ctx.ellipse(x + 21.5, y + 17, 4.5, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    canvas.toBlob(async blob => {
+      if (!blob) return reject(new Error("Could not generate " + kind));
+      resolve(new Uint8Array(await blob.arrayBuffer()));
+    }, "image/png");
+  });
+}
+
 function canvasLayer(layer: Layer) {
   return new Promise<Uint8Array>((resolve, reject) => {
     const image = new Image();
@@ -148,12 +233,34 @@ export default function MascotRigPrepPage() {
         "",
         "Artwork source: Anime Nexus repository components/mascot2d. This preparation preserves source pixels inside the supplied crop and scale transforms; it does not redraw the character."
       ].join("\n");
-      files.push({name:"README-AUTORIG.txt",data:new TextEncoder().encode(guide)});
-      files.push({name:"lantern-ko-layer-map.json",data:new TextEncoder().encode(JSON.stringify({name:"Lantern-ko Coral",canvas:{width:1024,height:1536},layers:layers.map(({id,file,sourceRect,targetRect,note})=>({id,file,sourceRect,targetRect,note}))},null,2))});
+      const facialVariants = [
+        ["16_eye_r_closed.png", "eye-r-closed"],
+        ["17_eye_l_closed.png", "eye-l-closed"],
+        ["18_mouth_A.png", "mouth-a"],
+        ["19_mouth_O.png", "mouth-o"],
+      ] as const;
+      for (const [file, kind] of facialVariants) {
+        setStatus("Creating facial alternate: " + file);
+        files.push({ name: file, data: await canvasFacialVariant(kind) });
+      }
+      const expandedGuide = guide + [
+        "",
+        "Generated facial alternates (new transparent artwork, aligned to the existing face layout):",
+        "- 16_eye_r_closed.png and 17_eye_l_closed.png: closed-eye blink attachments",
+        "- 18_mouth_A.png and 19_mouth_O.png: simple open-mouth speech attachments",
+        "These are intentionally restrained first-pass vector drawings, not replacements for the original open-eye or closed-smile art. Check their appearance in the assembled rig before using them in animation."
+      ].join("\\n");
+      files.push({name:"README-AUTORIG.txt",data:new TextEncoder().encode(expandedGuide)});
+      files.push({name:"lantern-ko-layer-map.json",data:new TextEncoder().encode(JSON.stringify({
+        name:"Lantern-ko Coral",
+        canvas:{width:1024,height:1536},
+        layers:layers.map(({id,file,sourceRect,targetRect,note})=>({id,file,sourceRect,targetRect,note})),
+        generatedFacialVariants:facialVariants.map(([file,kind])=>({file,kind,canvas:{width:1024,height:1536},purpose:"Rigby2D alternate attachment"}))
+      },null,2))});
       const zip = zipStore(files);
       const url = URL.createObjectURL(zip);
       const anchor = document.createElement("a");
-      anchor.href = url; anchor.download = "lantern-ko-cor al-autorig-layers.zip".replace(" ","");
+      anchor.href = url; anchor.download = "lantern-ko-coral-autorig-layers.zip";
       document.body.appendChild(anchor); anchor.click(); anchor.remove();
       window.setTimeout(()=>URL.revokeObjectURL(url),30000);
       setStatus("Your aligned layer pack is ready.");
