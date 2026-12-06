@@ -88,7 +88,15 @@ function zipStore(files: Array<{ name: string; data: Uint8Array }>) {
   const v = new DataView(end.buffer);
   u32(v,0,0x06054b50); u16(v,4,0); u16(v,6,0); u16(v,8,files.length); u16(v,10,files.length);
   u32(v,12,centralSize); u32(v,16,offset); u16(v,20,0);
-  return new Blob([...local,...central,end], { type: "application/zip" });
+  const totalSize = [...local,...central,end].reduce((sum, part) => sum + part.length, 0);
+  const zipBuffer = new ArrayBuffer(totalSize);
+  const zipBytes = new Uint8Array(zipBuffer);
+  let cursor = 0;
+  for (const part of [...local,...central,end]) {
+    zipBytes.set(part, cursor);
+    cursor += part.length;
+  }
+  return new Blob([zipBuffer], { type: "application/zip" });
 }
 
 function canvasLayer(layer: Layer) {
