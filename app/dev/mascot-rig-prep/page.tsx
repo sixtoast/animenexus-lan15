@@ -112,7 +112,7 @@ function canvasFacialVariant(kind: "eye-r-closed" | "eye-l-closed" | "mouth-a" |
       const y = 440;
       const w = 120;
       const h = 99;
-      const mirror = kind === "eye-r-closed";
+      const mirror = kind === "eye-l-closed";
       ctx.save();
       if (mirror) {
         ctx.translate(x + w, y);
