@@ -82,7 +82,7 @@ The repository already has `@rive-app/react-canvas`. Rive could provide a high-q
 
 ## Current artwork preparation
 
-A private development utility now exists at `/dev/mascot-rig-prep` on this branch. It uses the existing 15 Coral PNG layers and `layers.json` transforms to create full-canvas 1024 × 1536 PNGs in a ZIP, ready for Rigby2D's PNG-layer import and AutoRig workflow. It does not modify the original artwork or production assets.
+A private development utility now exists at `/dev/mascot-rig-prep` on this branch. It uses the existing 15 Coral PNG layers and `layers.json` transforms to create full-canvas 1024 × 1536 PNGs in a ZIP, ready for Rigby2D's PNG-layer import and AutoRig workflow. It also generates four transparent facial alternates (two closed-eye blink drawings and A/O mouth shapes) as separate same-canvas layers. The original artwork and production assets remain unchanged.
 
 Important artwork limitations recorded in the generated ZIP:
 - The brows are one combined layer.
@@ -157,9 +157,9 @@ This prototype is not permission to redesign Lantern-ko, replace her personality
 Two private authoring routes now exist on this branch:
 
 - `/dev/mascot-rig-prep`: aligns the existing 15 PNG layers into same-size images and packages them for the Rigby2D importer.
-- `/dev/mascot-animation-author`: accepts the exported skeleton JSON, matches the rig's actual bone names, and writes an initial set of six animation clips without changing existing animations.
+- `/dev/mascot-animation-author`: accepts the exported skeleton JSON, matches the rig's actual bone and slot names, and writes the initial body clips plus blink and starter speech-mouth attachment timelines when the corresponding alternate attachments are present. Existing animations are preserved.
 
-The first motion set is specified in [LANTERN_KO_FIRST_ANIMATION_SET.md](./LANTERN_KO_FIRST_ANIMATION_SET.md). It covers idle, listen, think, happy, surprised and wave. The amplitudes and rotation signs are provisional and must be checked against the actual rig. The tool deliberately does not fake blinking or lip-sync because the current artwork does not contain eye-closure or alternate mouth drawings.
+The first motion set is specified in [LANTERN_KO_FIRST_ANIMATION_SET.md](./LANTERN_KO_FIRST_ANIMATION_SET.md). It covers idle, listen, think, happy, surprised and wave. The amplitudes and rotation signs are provisional and must be checked against the actual rig. The rig pack now contains first-pass blink and A/O mouth alternatives. The generated speech cycle is not phoneme-synchronised; it is only a basic attachment-swap proof of concept.
 
 ### MCP availability caveat
 
@@ -169,7 +169,7 @@ Rigby2D's MCP server is documented as a local Node.js process (Node 20+) operati
 
 - Both authoring pages are committed to this branch.
 - An earlier Vercel build compiled the Next.js application but failed during TypeScript validation at the ZIP Blob construction in the rig-preparation page. That issue has been corrected by assembling a concrete ArrayBuffer before creating the ZIP Blob.
-- The animation-authoring page and the Blob fix have not yet been typechecked in a fresh build.
+- The latest facial-artwork and animation-authoring changes have not yet been typechecked in a fresh build.
 - A fresh deployment attempt was rejected by Vercel with HTTP 402: the team has exceeded the free daily deployment allowance (retry after 24 hours). No new preview could be produced, so neither route has been verified in a browser yet.
 - No production files, main-branch files, mascot source artwork, or deployments have been changed.
 - The animation JSON generator has not yet been run against a real Lantern-ko AutoRig export. Its output is a starting pass, not an approved animation set.
