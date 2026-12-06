@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { parseDocument } from "@openbone/core";
 import { OpenBoneInstance } from "@openbone/runtime";
 import { createCoralOpenBoneDocument, type CoralImageSources, type CoralLayerManifest } from "../../lib/mascot/openbone/createCoralOpenBoneDocument";
 
-import layerManifest from "../../components/mascot2d/layers.json";
-
-const manifest = layerManifest as unknown as CoralLayerManifest;
+const manifest = JSON.parse(
+  readFileSync(new URL("../../components/mascot2d/layers.json", import.meta.url), "utf8"),
+) as CoralLayerManifest;
 
 const sources: CoralImageSources = {
   "leg-left": "/mascot/leg-left.png",
