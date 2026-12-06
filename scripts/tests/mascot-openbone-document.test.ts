@@ -57,7 +57,7 @@ test("Coral OpenBone mesh attachments use valid quad geometry and source UVs", (
 });
 
 test("OpenBone runtime can pose the Coral rig and sample its animations", () => {
-  const source = createCoralOpenBoneDocument(sources);
+  const source = createCoralOpenBoneDocument(sources, manifest);
   const doc = parseDocument(new TextEncoder().encode(JSON.stringify(source)));
   const instance = new OpenBoneInstance(doc);
 
