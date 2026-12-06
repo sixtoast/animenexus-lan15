@@ -70,8 +70,11 @@ const aliases: Record<string, string[]> = {
 function norm(s: string) { return s.toLowerCase().replace(/[^a-z0-9]/g, ""); }
 function findBone(bones: Bone[], key: string) {
   const names = aliases[key] ?? [key];
-  const wanted = new Set(names.map(norm));
-  return bones.find(b => wanted.has(norm(b.name)))?.name;
+  for (const name of names) {
+    const match = bones.find(b => norm(b.name) === norm(name));
+    if (match) return match.name;
+  }
+  return undefined;
 }
 function addTrack(out: any, bone: string, property: "rotate" | "translate", keys: [number,number][]) {
   out[bone] ??= {};
