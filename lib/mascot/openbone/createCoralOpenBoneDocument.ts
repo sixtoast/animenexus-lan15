@@ -1,5 +1,5 @@
 import type { OpenBoneDocument } from "@openbone/core";
-import layerManifest from "../../components/mascot2d/layers.json";
+import layerManifest from "../../../components/mascot2d/layers.json";
 
 export type CoralLayerId =
   | "leg-left" | "leg-right" | "arm-left" | "arm-right" | "body" | "bow"
@@ -92,7 +92,7 @@ function animation(
   timelines: Array<{
     target: "bone";
     id: string;
-    property: string;
+    property: "x" | "y" | "rotation" | "scaleX" | "scaleY" | "shearX" | "shearY";
     keys: Array<{ time: number; value: number; curve?: string | number[] }>;
   }>,
 ) {
