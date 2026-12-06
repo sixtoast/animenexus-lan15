@@ -19,7 +19,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: npm
+          # No package-lock.json in repo yet — caching requires a lockfile.
+          # Re-enable with: cache: npm  after committing package-lock.json
 
       - name: Install
         run: npm install
