@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import armLeft from "../../../components/mascot2d/arm-left.png";
 import armRight from "../../../components/mascot2d/arm-right.png";
 import body from "../../../components/mascot2d/body.png";
@@ -118,7 +118,6 @@ export default function MascotRigPrepPage() {
   const [status,setStatus] = useState("");
   const [error,setError] = useState("");
   const [done,setDone] = useState(false);
-  const total = useMemo(() => layers.length, []);
   async function buildPack() {
     setBusy(true); setError(""); setDone(false); setStatus("Preparing aligned character layers…");
     try {
