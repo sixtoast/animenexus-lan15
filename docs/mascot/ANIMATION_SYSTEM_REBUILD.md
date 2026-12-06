@@ -1,6 +1,6 @@
 # Lantern-ko Motion System Rebuild
 
-Status: research and architecture baseline
+Status: architecture baseline + first runtime foundation committed (renderer integration pending)
 Branch: `codex/mascot-motion-system-v1`
 Base: `main` at `def89d535276409b7b3656d688662f711f4910f7`
 
@@ -113,6 +113,19 @@ Animations should be reusable definitions rather than new conditionals in compon
 - expected rig controls and test assertions
 
 A new animation should normally be authorable by adding a definition and tests, not editing the brain.
+
+## Initial implementation on this branch
+
+The first dependency-free runtime foundation now exists under `lib/mascot/motion/`:
+
+- `types.ts`: renderer-neutral pose, layer, channel and runtime contracts.
+- `blend.ts`: deterministic priority-ordered replace/add/multiply layer composition.
+- `spring.ts`: bounded damped spring integration with capped frame delta and substeps.
+- `runtime.ts`: stateful pose smoothing, reset, snapshot and dispose lifecycle.
+- `index.ts`: public exports.
+- `scripts/tests/mascot-motion-runtime.test.ts`: initial composition, stability, reset and settling tests.
+
+This is deliberately not wired into Lantern-ko yet. The first integration must be a reversible pilot after the runtime passes CI; the old renderer remains authoritative until then.
 
 ## External research: tools worth evaluating
 
