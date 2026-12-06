@@ -131,7 +131,7 @@ export default function MascotRigPrepPage() {
         "",
         "These 15 PNGs have been aligned to one shared 1024 × 1536 canvas using the sourceRect and targetRect transforms in the original layers.json.",
         "The file order is back-to-front. Left/right filenames follow Rigby2D character-relative convention (the character’s left is on the image’s right). Import all PNGs together using Rigby2D > File > Import > PNG images…",
-        "Then choose File > AutoRig artwork… and generate the rig. Do not manually animate or change the character design.",
+        "Then choose File > AutoRig artwork… and generate the rig. Save the resulting project as a .rigby work file and send that file back to ChatGPT; the animation keys can then be authored programmatically. Do not manually animate or change the character design.",
         "",
         "Important limitations: the supplied artwork has one combined brow layer, one closed-smile mouth, and no alternate visemes, eye-closure artwork, or separate forearm/hand pieces. AutoRig can estimate a useful first rig, but it cannot invent missing artwork or guarantee perfect joints.",
         "",
