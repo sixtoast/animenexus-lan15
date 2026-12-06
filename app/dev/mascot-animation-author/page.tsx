@@ -94,7 +94,9 @@ function buildAnimations(input: any) {
       if (channels.rotate) addTrack(boneTracks, bone, "rotate", channels.rotate);
       if (channels.translateY) addTrack(boneTracks, bone, "translate", channels.translateY);
     }
-    let finalName = name;\n    let suffix = 2;\n    while (output.animations[finalName]) finalName = name + "_generated_" + suffix++;
+    let finalName = name;
+    let suffix = 2;
+    while (output.animations[finalName]) finalName = name + "_generated_" + suffix++;
     output.animations[finalName] = { bones: boneTracks };
     report.push(finalName + ": " + matched + " matched bones");
   }
