@@ -1331,3 +1331,116 @@ body.cinema-cursor-focus a,body.cinema-cursor-focus button{cursor:none}
     transform: none !important;
   }
 }
+
+
+/* Discovery Field V9 — responsive orbit geometry.
+   JS owns the shared orbital transform; anchor hover/active transforms must not compete. */
+.nexus-world-map.is-entered .nexus-world-node,
+.nexus-world-map.is-entered .nexus-world-node:hover,
+.nexus-world-map.is-entered .nexus-world-node.is-active,
+.nexus-world-map.is-entered .nexus-world-node:not(.is-active) {
+  transform: none !important;
+  transition: opacity .25s ease, filter .25s ease !important;
+}
+.nexus-world-map.is-entered .nexus-world-node--7,
+.nexus-world-map.is-entered .nexus-world-node--7:hover,
+.nexus-world-map.is-entered .nexus-world-node--7.is-active {
+  transform: translateX(-50%) !important;
+}
+.nexus-world-map.is-entered .nexus-world-node-orbit-motion {
+  display: flex !important;
+  flex-direction: column !important;
+  transform-origin: 50% 50% !important;
+  transition: none !important;
+  will-change: transform;
+}
+.nexus-world-map {
+  overflow: hidden;
+  contain: layout paint;
+}
+.nexus-world-connections {
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  .nexus-world-core {
+    width: 150px !important;
+    padding: 16px !important;
+  }
+  .nexus-world-node {
+    width: 76px !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+  .nexus-world-node-art {
+    width: 56px !important;
+    height: 78px !important;
+  }
+  .nexus-world-node-copy {
+    width: 76px !important;
+    max-width: 76px !important;
+    text-align: center;
+    gap: 2px !important;
+  }
+  .nexus-world-node-copy small {
+    display: none;
+  }
+  .nexus-world-node-copy strong {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: .66rem !important;
+    line-height: 1.05 !important;
+  }
+  .nexus-world-node-copy i {
+    font-size: .32rem !important;
+    white-space: nowrap;
+  }
+  .nexus-world-node:before {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .nexus-world-map {
+    height: 620px !important;
+    min-height: 560px !important;
+    margin-inline: -18px !important;
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+    overflow: hidden !important;
+  }
+  .nexus-world-core {
+    width: 124px !important;
+    padding: 12px !important;
+  }
+  .nexus-world-core strong {
+    font-size: 1.7rem !important;
+  }
+  .nexus-world-core small {
+    display: none !important;
+  }
+  .nexus-world-node {
+    width: 68px !important;
+    gap: 3px !important;
+  }
+  .nexus-world-node-art {
+    width: 52px !important;
+    height: 74px !important;
+  }
+  .nexus-world-node-copy {
+    width: 68px !important;
+    max-width: 68px !important;
+  }
+  .nexus-world-node-copy strong {
+    font-size: .58rem !important;
+  }
+  .nexus-world-node-copy i {
+    font-size: .29rem !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nexus-world-map.is-entered .nexus-world-node-orbit-motion {
+    transform: none !important;
+    will-change: auto;
+  }
+}
