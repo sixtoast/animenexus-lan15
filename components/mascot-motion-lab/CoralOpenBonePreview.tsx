@@ -24,6 +24,7 @@ import layerManifest from "../../components/mascot2d/layers.json";
 import {
   createCoralOpenBoneDocument,
   type CoralImageSources,
+  type CoralLayerManifest,
 } from "../../lib/mascot/openbone/createCoralOpenBoneDocument";
 
 const SOURCES: CoralImageSources = {
@@ -44,7 +45,8 @@ const SOURCES: CoralImageSources = {
   lantern: lantern.src,
 };
 
-const DOCUMENT = createCoralOpenBoneDocument(SOURCES, layerManifest);
+const CORAL_MANIFEST = layerManifest as unknown as CoralLayerManifest;
+const DOCUMENT = createCoralOpenBoneDocument(SOURCES, CORAL_MANIFEST);
 const ONE_SHOT_DURATIONS: Record<string, number> = { wave: 1.65, curious: 1.8 };
 
 type Props = {
