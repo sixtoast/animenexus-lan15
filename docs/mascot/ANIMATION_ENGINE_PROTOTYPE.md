@@ -168,7 +168,8 @@ Rigby2D's MCP server is documented as a local Node.js process (Node 20+) operati
 ### Current validation state
 
 - Both authoring pages are committed to this branch.
-- The source changes have not yet been typechecked or run in a Vercel preview.
-- Vercel preview deployment was previously blocked by the team's daily free deployment quota. This has not been re-tested since the last attempt.
+- An earlier Vercel build compiled the Next.js application but failed during TypeScript validation at the ZIP Blob construction in the rig-preparation page. That issue has been corrected by assembling a concrete ArrayBuffer before creating the ZIP Blob.
+- The animation-authoring page and the Blob fix have not yet been typechecked in a fresh build.
+- A fresh deployment attempt was rejected by Vercel with HTTP 402: the team has exceeded the free daily deployment allowance (retry after 24 hours). No new preview could be produced, so neither route has been verified in a browser yet.
 - No production files, main-branch files, mascot source artwork, or deployments have been changed.
 - The animation JSON generator has not yet been run against a real Lantern-ko AutoRig export. Its output is a starting pass, not an approved animation set.
