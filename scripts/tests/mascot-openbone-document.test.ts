@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { parseDocument } from "@openbone/core";
 import { OpenBoneInstance } from "@openbone/runtime";
-import { createCoralOpenBoneDocument, type CoralImageSources } from "../../lib/mascot/openbone/createCoralOpenBoneDocument";
+import { createCoralOpenBoneDocument, type CoralImageSources, type CoralLayerManifest } from "../../lib/mascot/openbone/createCoralOpenBoneDocument";
+
+const manifest = JSON.parse(readFileSync(new URL("../../components/mascot2d/layers.json", import.meta.url), "utf8")) as CoralLayerManifest;
 
 const sources: CoralImageSources = {
   "leg-left": "/mascot/leg-left.png",
@@ -23,7 +26,7 @@ const sources: CoralImageSources = {
 };
 
 test("Coral OpenBone document includes every manifest layer exactly once", () => {
-  const doc = createCoralOpenBoneDocument(sources);
+  const doc = createCoralOpenBoneDocument(sources, manifest);
   assert.equal(doc.format, "openbone");
   assert.equal(doc.version, 1);
   assert.equal(doc.images.length, 15);
