@@ -1,6 +1,6 @@
 # Lantern-ko Motion System Rebuild
 
-Status: architecture baseline + first runtime foundation committed (renderer integration pending)
+Status: architecture baseline + custom motion core + isolated OpenBone Coral rig prototype committed (live mascot integration pending)
 Branch: `codex/mascot-motion-system-v1`
 Base: `main` at `def89d535276409b7b3656d688662f711f4910f7`
 
@@ -126,6 +126,20 @@ The first dependency-free runtime foundation now exists under `lib/mascot/motion
 - `scripts/tests/mascot-motion-runtime.test.ts`: initial composition, stability, reset and settling tests.
 
 This is deliberately not wired into Lantern-ko yet. The first integration must be a reversible pilot after the runtime passes CI; the old renderer remains authoritative until then.
+
+## OpenBone Coral prototype
+
+The branch now contains an isolated proof of concept at `/mascot-motion-lab`:
+
+- `lib/mascot/openbone/createCoralOpenBoneDocument.ts` converts the existing `layers.json` registration manifest into an OpenBone document. It keeps the source PNGs unchanged and uses weighted-ready mesh attachment geometry with source-rectangle UVs, parent bones and pivots.
+- `components/mascot-motion-lab/CoralOpenBonePreview.tsx` loads the document through `@openbone/three` and plays it inside React Three Fiber.
+- `app/mascot-motion-lab/page.tsx` exposes the isolated preview route.
+- Initial clips: idle, wave, curious, sleep and walk. Hair-back and lantern physics constraints provide first-pass follow-through.
+- `scripts/tests/mascot-openbone-document.test.ts` validates the generated document, attachment geometry and runtime draw list.
+
+The prototype is deliberately separate from `LiveMascot2D` and the live store. It does not yet prove visual alignment or mobile performance: the manifest itself describes its target rectangles as a suggested, untested layout. Those must be inspected in a running preview before the rig is accepted. The PNG mouth is a closed smile, not a viseme set; lip-sync still needs a different face solution.
+
+The project uses the OpenBone Three.js adapter with the already-installed Three.js / React Three Fiber stack. No additional rendering engine or independent animation loop is introduced into the production mascot.
 
 ## External research: tools worth evaluating
 
