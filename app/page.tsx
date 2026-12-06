@@ -6,6 +6,7 @@ import { HomePrimaryMoment } from "@/components/HomePrimaryMoment";
 import { QuoteBanner } from "@/components/QuoteBanner";
 import { NexusWorlds } from "@/components/NexusWorlds";
 import { NexusArchive } from "@/components/NexusArchive";
+import { StoryCrossing } from "@/components/StoryCrossing";
 import { ViewModeToggle } from "@/components/ViewModeToggle";
 import { SessionQuietNote } from "@/components/SessionQuietNote";
 import { CinemaMotion } from "@/components/CinemaMotion";
@@ -23,6 +24,7 @@ import "./cinema-motion-v4.css";
 import "./home-masterpiece.css";
 import "./desk-notes.css";
 import "./tonight-intent.css";
+import "./story-crossing.css";
 
 export const dynamic = "force-dynamic";
 
@@ -125,6 +127,8 @@ export default async function HomePage() {
       </section>
 
       <HomeBeyondObvious candidates={items} />
+
+      <StoryCrossing candidates={items} />
 
       <section className="container nexus-rails">
         <DiscoveryShelves candidates={items} />
