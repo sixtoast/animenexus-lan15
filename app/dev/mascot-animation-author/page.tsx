@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 
 type Bone = { name: string; parent?: string };
+type Slot = { name: string };
+type AttachmentKey = { time: number; name: string | null };
 type Key = { time: number; value?: number; x?: number; y?: number; curve?: string };
 type Motion = { duration: number; tracks: Record<string, { rotate?: [number, number][]; translateY?: [number, number][] }> };
 
@@ -82,11 +84,43 @@ function addTrack(out: any, bone: string, property: "rotate" | "translate", keys
     ? { time, value, curve: "easeInOut" }
     : { time, x: 0, y: value, curve: "easeInOut" });
 }
+function findSlot(slots: Slot[], candidates: string[]) {
+  for (const candidate of candidates) {
+    const match = slots.find(slot => norm(slot.name) === norm(candidate));
+    if (match) return match.name;
+  }
+  return undefined;
+}
+
+function attachmentNames(input: any, slotName: string) {
+  const names = new Set<string>();
+  const skins = Array.isArray(input.skins) ? input.skins : [];
+  for (const skin of skins) {
+    const attachments = skin?.attachments?.[slotName];
+    if (attachments && typeof attachments === "object") Object.keys(attachments).forEach(name => names.add(name));
+  }
+  return [...names];
+}
+
+function addSlotTrack(out: Record<string, any>, slot: string, keys: AttachmentKey[]) {
+  out[slot] ??= {};
+  out[slot].attachment = keys.map(({ time, name }) => ({ time, name }));
+}
+
+function uniqueAnimationName(animations: Record<string, any>, name: string) {
+  let finalName = name;
+  let suffix = 2;
+  while (animations[finalName]) finalName = name + "_generated_" + suffix++;
+  return finalName;
+}
+
 function buildAnimations(input: any) {
   const bones: Bone[] = Array.isArray(input.bones) ? input.bones : [];
+  const slots: Slot[] = Array.isArray(input.slots) ? input.slots : [];
   const output = structuredClone(input);
   output.animations ??= {};
   const report: string[] = [];
+
   for (const [name, motion] of Object.entries(motions)) {
     const boneTracks: Record<string, any> = {};
     let matched = 0;
@@ -97,12 +131,68 @@ function buildAnimations(input: any) {
       if (channels.rotate) addTrack(boneTracks, bone, "rotate", channels.rotate);
       if (channels.translateY) addTrack(boneTracks, bone, "translate", channels.translateY);
     }
-    let finalName = name;
-    let suffix = 2;
-    while (output.animations[finalName]) finalName = name + "_generated_" + suffix++;
+    if (matched === 0) {
+      report.push(name + ": skipped (no matching bones)");
+      continue;
+    }
+    const finalName = uniqueAnimationName(output.animations, name);
     output.animations[finalName] = { bones: boneTracks };
     report.push(finalName + ": " + matched + " matched bones");
   }
+
+  const blinkTracks: Record<string, any> = {};
+  let blinkSlots = 0;
+  const eyeSlots = [
+    { candidates: ["eye_r", "eye-right", "right-eye"] },
+    { candidates: ["eye_l", "eye-left", "left-eye"] }
+  ];
+  for (const eye of eyeSlots) {
+    const slot = findSlot(slots, eye.candidates);
+    if (!slot) continue;
+    const names = attachmentNames(input, slot);
+    const closed = names.find(name => /(closed|blink)/i.test(name));
+    const open = names.find(name => !/(closed|blink)/i.test(name));
+    if (!closed || !open) continue;
+    addSlotTrack(blinkTracks, slot, [
+      { time: 0, name: open },
+      { time: 0.075, name: closed },
+      { time: 0.16, name: open }
+    ]);
+    blinkSlots++;
+  }
+  if (blinkSlots > 0) {
+    const name = uniqueAnimationName(output.animations, "lantern_blink");
+    output.animations[name] = { slots: blinkTracks };
+    report.push(name + ": " + blinkSlots + " eye slots");
+  } else {
+    report.push("lantern_blink: skipped (closed-eye attachments not found)");
+  }
+
+  const mouthSlot = findSlot(slots, ["mouth", "mouth-slot", "lips"]);
+  if (mouthSlot) {
+    const names = attachmentNames(input, mouthSlot);
+    const neutral = names.find(name => /^(mouth|mouth_closed|closed)$/i.test(name)) ?? names.find(name => !/(^|[_-])(a|o|e|i|u)$/i.test(name));
+    const vowelA = names.find(name => /mouth[_-]?a$/i.test(name) || /(^|[_-])a$/i.test(name));
+    const vowelO = names.find(name => /mouth[_-]?o$/i.test(name) || /(^|[_-])o$/i.test(name));
+    if (neutral && vowelA && vowelO) {
+      const name = uniqueAnimationName(output.animations, "lantern_speak");
+      output.animations[name] = { slots: {
+        [mouthSlot]: { attachment: [
+          { time: 0, name: neutral },
+          { time: 0.08, name: vowelA },
+          { time: 0.17, name: vowelO },
+          { time: 0.27, name: vowelA },
+          { time: 0.38, name: neutral }
+        ] }
+      }};
+      report.push(name + ": mouth A/O/neutral attachments");
+    } else {
+      report.push("lantern_speak: skipped (neutral, A and O mouth attachments not all found)");
+    }
+  } else {
+    report.push("lantern_speak: skipped (mouth slot not found)");
+  }
+
   return { output, report };
 }
 
@@ -118,7 +208,7 @@ export default function LanternAnimationAuthorPage() {
     setError(""); setDone(false); setReport([]);
     try {
       const parsed = JSON.parse(await file.text());
-      if (!Array.isArray(parsed.bones)) throw new Error("This does not look like a Spine/Rigby2D skeleton JSON export.");
+      if (!Array.isArray(parsed.bones) || !Array.isArray(parsed.slots) || !Array.isArray(parsed.skins)) throw new Error("This export is missing its bones, slots or skins. Use Rigby2D → Export → JSON + atlas.");
       setSource(parsed); setFileName(file.name);
     } catch(e) { setSource(null); setError(e instanceof Error ? e.message : "Could not read that JSON file."); }
   }
@@ -135,7 +225,7 @@ export default function LanternAnimationAuthorPage() {
     <div style={{maxWidth:780,margin:"0 auto"}}>
       <p style={{color:"#ffb087",fontSize:12,letterSpacing:2,textTransform:"uppercase",fontWeight:700}}>Anime Nexus · private development tool</p>
       <h1 style={{fontSize:"clamp(30px,6vw,46px)",lineHeight:1.05}}>Author Lantern-ko's animations</h1>
-      <p style={{color:"#c9bdc8",lineHeight:1.65}}>Load the skeleton JSON exported by Rigby2D. This tool matches the rig's actual bone names and writes a first procedural animation set. It preserves the original rig, images, skins, constraints and existing animations.</p>
+      <p style={{color:"#c9bdc8",lineHeight:1.65}}>Load the skeleton JSON exported by Rigby2D. This tool matches actual bone and slot names, writes a first procedural animation set, and adds blink/speech attachment timelines when the generated alternate artwork is present. It preserves the original rig, images, skins, constraints and existing animations.</p>
       <label style={{display:"block",border:"1px dashed #806c85",borderRadius:14,padding:20,background:"#211a27",cursor:"pointer"}}>
         <strong>{fileName || "Choose the exported skeleton .json"}</strong>
         <p style={{color:"#c9bdc8",fontSize:13,marginBottom:0}}>Use Rigby2D: File → Export → JSON + atlas. Select the .json file here.</p>
@@ -152,7 +242,7 @@ export default function LanternAnimationAuthorPage() {
         <ul style={{color:"#c9d8cc",fontSize:13}}>{report.map(x=><li key={x}>{x}</li>)}</ul>
         <p style={{fontSize:13,color:"#c9d8cc"}}>Download the JSON and send it back here with the original .rigby project or the atlas and images. I can then inspect the rig, improve the motion curves and integrate it behind the existing mascot adapter.</p>
       </section>}
-      <p style={{fontSize:12,color:"#9f91a2",lineHeight:1.6,marginTop:20}}>No existing website assets are changed. This is a private authoring utility on the prototype branch. Animation tracks are generated only for bones actually present in the imported rig. Facial blinks and mouth shapes are intentionally omitted until suitable alternate artwork exists.</p>
+      <p style={{fontSize:12,color:"#9f91a2",lineHeight:1.6,marginTop:20}}>No existing website assets are changed. This is a private authoring utility on the prototype branch. Animation tracks are generated only for bones actually present in the imported rig. Blink and speech clips are generated only when the imported rig contains matching alternate eye and mouth attachments. If those layers were not recognised as alternate attachments, the report explains that the clips were skipped.</p>
     </div>
   </main>;
 }
