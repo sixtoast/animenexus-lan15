@@ -1356,12 +1356,12 @@ body.cinema-cursor-focus a,body.cinema-cursor-focus button{cursor:none}
 }
 .nexus-world-map {
   overflow: hidden;
-  contain: layout paint;
+  contain: layout;
 }
 .nexus-world-connections {
   pointer-events: none;
 }
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .nexus-world-core {
     width: 150px !important;
     padding: 16px !important;
