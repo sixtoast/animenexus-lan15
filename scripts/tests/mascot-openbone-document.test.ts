@@ -41,7 +41,7 @@ test("Coral OpenBone document includes every manifest layer exactly once", () =>
 });
 
 test("Coral OpenBone mesh attachments use valid quad geometry and source UVs", () => {
-  const doc = createCoralOpenBoneDocument(sources);
+  const doc = createCoralOpenBoneDocument(sources, manifest);
   const skin = doc.skeleton.skins[0];
 
   for (const slot of doc.skeleton.slots) {
