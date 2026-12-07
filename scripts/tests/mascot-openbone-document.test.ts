@@ -42,6 +42,35 @@ test("Coral OpenBone document includes every manifest layer exactly once", () =>
   assert.ok(doc.images.every((image) => image.src.startsWith("/mascot/")));
 });
 
+test("Coral hair physics stays restrained and the walk uses a balanced gait", () => {
+  const doc = createCoralOpenBoneDocument(sources, manifest);
+  const hairPhysics = doc.skeleton.physics.find((constraint) => constraint.id === "physics_hair_back");
+  assert.ok(hairPhysics);
+  assert.equal(hairPhysics.mix, 0.18);
+  assert.equal(hairPhysics.rotate, 0.12);
+
+  const idle = doc.animations.find((item) => item.name === "idle");
+  assert.ok(idle);
+  assert.ok(!idle.timelines.some(
+    (timeline) => timeline.target === "bone" &&
+      timeline.id === "bone_hair_back" &&
+      timeline.property === "rotation",
+  ));
+
+  const walk = doc.animations.find((item) => item.name === "walk");
+  assert.ok(walk);
+  assert.ok(walk.timelines.some(
+    (timeline) => timeline.target === "bone" && timeline.id === "bone_arm_left",
+  ));
+  for (const legId of ["bone_leg_left", "bone_leg_right"]) {
+    const leg = walk.timelines.find(
+      (timeline) => timeline.target === "bone" && timeline.id === legId,
+    );
+    assert.ok(leg);
+    assert.ok(leg.keys.every((key) => Math.abs(key.value) <= 8));
+  }
+});
+
 test("Coral OpenBone mesh attachments use valid quad geometry and source UVs", () => {
   const doc = createCoralOpenBoneDocument(sources, manifest);
   const skin = doc.skeleton.skins[0];
