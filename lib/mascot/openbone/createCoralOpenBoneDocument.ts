@@ -167,6 +167,7 @@ export function createCoralOpenBoneDocument(
   const hairBack = boneId("hair-back");
   const hairFront = boneId("hair-front");
   const lantern = boneId("lantern");
+  const armLeft = boneId("arm-left");
   const armRight = boneId("arm-right");
   const legLeft = boneId("leg-left");
   const legRight = boneId("leg-right");
