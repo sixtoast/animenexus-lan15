@@ -18,8 +18,8 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
-          # No package-lock.json in repo yet — caching requires a lockfile.
+          node-version: "22"
+          # Node 22 is required by the repository test command (--experimental-strip-types).\n      # No package-lock.json in repo yet — caching requires a lockfile.
           # Re-enable with: cache: npm  after committing package-lock.json
 
       - name: Install
