@@ -1,0 +1,469 @@
+{
+  "name": "Lantern-ko Coral Full Skeletal Rig",
+  "version": 2,
+  "status": "blueprint",
+  "assetStatus": "pending",
+  "canvas": {
+    "width": 1024,
+    "height": 1536
+  },
+  "coordinateSpace": "logical-canvas-pixels",
+  "rigStyle": "hybrid-2d-cutout-with-weighted-mesh-deformation-and-ik",
+  "bones": [
+    {
+      "id": "root",
+      "parent": null,
+      "role": "root"
+    },
+    {
+      "id": "pelvis",
+      "parent": "root",
+      "role": "body"
+    },
+    {
+      "id": "torso",
+      "parent": "pelvis",
+      "role": "body"
+    },
+    {
+      "id": "chest",
+      "parent": "torso",
+      "role": "body"
+    },
+    {
+      "id": "neck",
+      "parent": "chest",
+      "role": "head"
+    },
+    {
+      "id": "head",
+      "parent": "neck",
+      "role": "head"
+    },
+    {
+      "id": "shoulder_L",
+      "parent": "chest",
+      "role": "arm"
+    },
+    {
+      "id": "upperArm_L",
+      "parent": "shoulder_L",
+      "role": "arm"
+    },
+    {
+      "id": "elbow_L",
+      "parent": "upperArm_L",
+      "role": "joint"
+    },
+    {
+      "id": "forearm_L",
+      "parent": "elbow_L",
+      "role": "arm"
+    },
+    {
+      "id": "wrist_L",
+      "parent": "forearm_L",
+      "role": "joint"
+    },
+    {
+      "id": "hand_L",
+      "parent": "wrist_L",
+      "role": "hand"
+    },
+    {
+      "id": "shoulder_R",
+      "parent": "chest",
+      "role": "arm"
+    },
+    {
+      "id": "upperArm_R",
+      "parent": "shoulder_R",
+      "role": "arm"
+    },
+    {
+      "id": "elbow_R",
+      "parent": "upperArm_R",
+      "role": "joint"
+    },
+    {
+      "id": "forearm_R",
+      "parent": "elbow_R",
+      "role": "arm"
+    },
+    {
+      "id": "wrist_R",
+      "parent": "forearm_R",
+      "role": "joint"
+    },
+    {
+      "id": "hand_R",
+      "parent": "wrist_R",
+      "role": "hand"
+    },
+    {
+      "id": "hip_L",
+      "parent": "pelvis",
+      "role": "leg"
+    },
+    {
+      "id": "thigh_L",
+      "parent": "hip_L",
+      "role": "leg"
+    },
+    {
+      "id": "knee_L",
+      "parent": "thigh_L",
+      "role": "joint"
+    },
+    {
+      "id": "shin_L",
+      "parent": "knee_L",
+      "role": "leg"
+    },
+    {
+      "id": "ankle_L",
+      "parent": "shin_L",
+      "role": "joint"
+    },
+    {
+      "id": "foot_L",
+      "parent": "ankle_L",
+      "role": "foot"
+    },
+    {
+      "id": "hip_R",
+      "parent": "pelvis",
+      "role": "leg"
+    },
+    {
+      "id": "thigh_R",
+      "parent": "hip_R",
+      "role": "leg"
+    },
+    {
+      "id": "knee_R",
+      "parent": "thigh_R",
+      "role": "joint"
+    },
+    {
+      "id": "shin_R",
+      "parent": "knee_R",
+      "role": "leg"
+    },
+    {
+      "id": "ankle_R",
+      "parent": "shin_R",
+      "role": "joint"
+    },
+    {
+      "id": "foot_R",
+      "parent": "ankle_R",
+      "role": "foot"
+    },
+    {
+      "id": "hairBack",
+      "parent": "head",
+      "role": "secondary"
+    },
+    {
+      "id": "hairTip_L",
+      "parent": "hairBack",
+      "role": "secondary"
+    },
+    {
+      "id": "hairTip_R",
+      "parent": "hairBack",
+      "role": "secondary"
+    },
+    {
+      "id": "hairFront",
+      "parent": "head",
+      "role": "secondary"
+    },
+    {
+      "id": "bang_L",
+      "parent": "hairFront",
+      "role": "secondary"
+    },
+    {
+      "id": "bang_C",
+      "parent": "hairFront",
+      "role": "secondary"
+    },
+    {
+      "id": "bang_R",
+      "parent": "hairFront",
+      "role": "secondary"
+    },
+    {
+      "id": "ahoge",
+      "parent": "hairFront",
+      "role": "secondary"
+    },
+    {
+      "id": "hood",
+      "parent": "head",
+      "role": "secondary"
+    },
+    {
+      "id": "capeRoot",
+      "parent": "chest",
+      "role": "secondary"
+    },
+    {
+      "id": "cape_L",
+      "parent": "capeRoot",
+      "role": "secondary"
+    },
+    {
+      "id": "cape_R",
+      "parent": "capeRoot",
+      "role": "secondary"
+    },
+    {
+      "id": "lanternGrip",
+      "parent": "hand_L",
+      "role": "prop"
+    },
+    {
+      "id": "lantern",
+      "parent": "lanternGrip",
+      "role": "prop"
+    }
+  ],
+  "attachments": [
+    {
+      "id": "pelvis",
+      "bone": "pelvis",
+      "assetStatus": "pending",
+      "attachmentMode": "rigid-cutout"
+    },
+    {
+      "id": "torso",
+      "bone": "torso",
+      "assetStatus": "pending",
+      "attachmentMode": "rigid-cutout"
+    },
+    {
+      "id": "chest",
+      "bone": "chest",
+      "assetStatus": "pending",
+      "attachmentMode": "rigid-cutout"
+    },
+    {
+      "id": "neck",
+      "bone": "neck",
+      "assetStatus": "pending",
+      "attachmentMode": "rigid-cutout"
+    },
+    {
+      "id": "head",
+      "bone": "head",
+      "assetStatus": "pending",
+      "attachmentMode": "rigid-cutout"
+    },
+    {
+      "id": "shoulder_L",
+      "bone": "shoulder_L",
+      "assetStatus": "pending",
+      "attachmentMode": "rigid-cutout"
+    },
+    {
+      "id": "upperArm_L",
+      "bone": "upperArm_L",
+      "assetStatus": "pending",
+      "attachmentMode": "weighted-mesh-or-overlapped-cutout"
+    },
+    {
+      "id": "forearm_L",
+      "bone": "forearm_L",
+      "assetStatus": "pending",
+      "attachmentMode": "weighted-mesh-or-overlapped-cutout"
+    },
+    {
+      "id": "hand_L",
+      "bone": "hand_L",
+      "assetStatus": "pending",
+      "attachmentMode": "rigid-cutout"
+    },
+    {
+      "id": "shoulder_R",
+      "bone": "shoulder_R",
+      "assetStatus": "pending",
+      "attachmentMode": "rigid-cutout"
+    },
+    {
+      "id": "upperArm_R",
+      "bone": "upperArm_R",
+      "assetStatus": "pending",
+      "attachmentMode": "weighted-mesh-or-overlapped-cutout"
+    },
+    {
+      "id": "forearm_R",
+      "bone": "forearm_R",
+      "assetStatus": "pending",
+      "attachmentMode": "weighted-mesh-or-overlapped-cutout"
+    },
+    {
+      "id": "hand_R",
+      "bone": "hand_R",
+      "assetStatus": "pending",
+      "attachmentMode": "rigid-cutout"
+    },
+    {
+      "id": "thigh_L",
+      "bone": "thigh_L",
+      "assetStatus": "pending",
+      "attachmentMode": "weighted-mesh-or-overlapped-cutout"
+    },
+    {
+      "id": "shin_L",
+      "bone": "shin_L",
+      "assetStatus": "pending",
+      "attachmentMode": "weighted-mesh-or-overlapped-cutout"
+    },
+    {
+      "id": "foot_L",
+      "bone": "foot_L",
+      "assetStatus": "pending",
+      "attachmentMode": "weighted-mesh-or-overlapped-cutout"
+    },
+    {
+      "id": "thigh_R",
+      "bone": "thigh_R",
+      "assetStatus": "pending",
+      "attachmentMode": "weighted-mesh-or-overlapped-cutout"
+    },
+    {
+      "id": "shin_R",
+      "bone": "shin_R",
+      "assetStatus": "pending",
+      "attachmentMode": "weighted-mesh-or-overlapped-cutout"
+    },
+    {
+      "id": "foot_R",
+      "bone": "foot_R",
+      "assetStatus": "pending",
+      "attachmentMode": "weighted-mesh-or-overlapped-cutout"
+    },
+    {
+      "id": "hairBack",
+      "bone": "hairBack",
+      "assetStatus": "pending",
+      "attachmentMode": "weighted-mesh-or-overlapped-cutout"
+    },
+    {
+      "id": "hairTip_L",
+      "bone": "hairTip_L",
+      "assetStatus": "pending",
+      "attachmentMode": "rigid-cutout"
+    },
+    {
+      "id": "hairTip_R",
+      "bone": "hairTip_R",
+      "assetStatus": "pending",
+      "attachmentMode": "rigid-cutout"
+    },
+    {
+      "id": "hairFront",
+      "bone": "hairFront",
+      "assetStatus": "pending",
+      "attachmentMode": "weighted-mesh-or-overlapped-cutout"
+    },
+    {
+      "id": "bang_L",
+      "bone": "bang_L",
+      "assetStatus": "pending",
+      "attachmentMode": "rigid-cutout"
+    },
+    {
+      "id": "bang_C",
+      "bone": "bang_C",
+      "assetStatus": "pending",
+      "attachmentMode": "rigid-cutout"
+    },
+    {
+      "id": "bang_R",
+      "bone": "bang_R",
+      "assetStatus": "pending",
+      "attachmentMode": "rigid-cutout"
+    },
+    {
+      "id": "ahoge",
+      "bone": "ahoge",
+      "assetStatus": "pending",
+      "attachmentMode": "rigid-cutout"
+    },
+    {
+      "id": "hood",
+      "bone": "hood",
+      "assetStatus": "pending",
+      "attachmentMode": "rigid-cutout"
+    },
+    {
+      "id": "cape_L",
+      "bone": "cape_L",
+      "assetStatus": "pending",
+      "attachmentMode": "weighted-mesh-or-overlapped-cutout"
+    },
+    {
+      "id": "cape_R",
+      "bone": "cape_R",
+      "assetStatus": "pending",
+      "attachmentMode": "weighted-mesh-or-overlapped-cutout"
+    },
+    {
+      "id": "lantern",
+      "bone": "lantern",
+      "assetStatus": "pending",
+      "attachmentMode": "rigid-cutout"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "left-leg-ik",
+      "type": "two-bone-ik",
+      "root": "thigh_L",
+      "middle": "shin_L",
+      "end": "foot_L",
+      "status": "planned"
+    },
+    {
+      "id": "right-leg-ik",
+      "type": "two-bone-ik",
+      "root": "thigh_R",
+      "middle": "shin_R",
+      "end": "foot_R",
+      "status": "planned"
+    },
+    {
+      "id": "left-arm-ik",
+      "type": "two-bone-ik",
+      "root": "upperArm_L",
+      "middle": "forearm_L",
+      "end": "hand_L",
+      "status": "planned"
+    },
+    {
+      "id": "right-arm-ik",
+      "type": "two-bone-ik",
+      "root": "upperArm_R",
+      "middle": "forearm_R",
+      "end": "hand_R",
+      "status": "planned"
+    },
+    {
+      "id": "lantern-hand-socket",
+      "type": "transform",
+      "source": "lanternGrip",
+      "target": "lantern",
+      "status": "planned"
+    }
+  ],
+  "notes": [
+    "This is a rig blueprint, not a claim that the referenced art assets or constraints already exist.",
+    "All drawable attachments require hidden overlap and consistent registration at joints.",
+    "Viewer-left/right follows the current Coral asset convention.",
+    "The existing 15-layer manifest remains legacy metadata and is not rewritten by this blueprint."
+  ]
+}
