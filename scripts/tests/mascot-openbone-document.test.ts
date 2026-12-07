@@ -63,11 +63,13 @@ test("Coral hair physics stays restrained and the walk uses a balanced gait", ()
     (timeline) => timeline.target === "bone" && timeline.id === "bone_arm_left",
   ));
   for (const legId of ["bone_leg_left", "bone_leg_right"]) {
-    const leg = walk.timelines.find(
-      (timeline) => timeline.target === "bone" && timeline.id === legId,
+    const legRotation = walk.timelines.find(
+      (timeline) => timeline.target === "bone" &&
+        timeline.id === legId &&
+        timeline.property === "rotation",
     );
-    assert.ok(leg);
-    assert.ok(leg.keys.every((key) => Math.abs(key.value) <= 8));
+    assert.ok(legRotation);
+    assert.ok(legRotation.keys.every((key) => Math.abs(key.value) <= 3));
   }
 });
 
