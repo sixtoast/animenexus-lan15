@@ -90,7 +90,9 @@ function CoralRig({ animation, onAnimationComplete, onReady, onError }: Props) {
   useEffect(() => {
     if (!instance) return;
     const loop = animation === "idle" || animation === "walk" || animation === "sleep";
-    instance.play(animation, loop);
+    const animationState = instance.instance.animationState;
+    animationState.defaultMix = 0.24;
+    animationState.setAnimation(0, animation, loop, 0.24);
 
     const duration = ONE_SHOT_DURATIONS[animation];
     if (!duration) return;
