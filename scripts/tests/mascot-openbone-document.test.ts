@@ -87,6 +87,55 @@ test("Coral OpenBone mesh attachments use valid quad geometry and source UVs", (
   }
 });
 
+test("Coral registration preserves source bounds, target bounds and pivots", () => {
+  for (const layer of manifest.layers) {
+    const [sx, sy, sw, sh] = layer.sourceRect;
+    const [tx, ty, tw, th] = layer.targetRect;
+    const [px, py] = layer.pivot;
+
+    assert.ok(sx >= 0 && sy >= 0 && sw > 0 && sh > 0, layer.id);
+    assert.ok(sx + sw <= manifest.canvas.width, layer.id);
+    assert.ok(sy + sh <= manifest.canvas.height, layer.id);
+    assert.ok(tx >= 0 && ty >= 0 && tw > 0 && th > 0, layer.id);
+    assert.ok(tx + tw <= manifest.canvas.width, layer.id);
+    assert.ok(ty + th <= manifest.canvas.height, layer.id);
+    assert.ok(px >= tx && px <= tx + tw, layer.id);
+    assert.ok(py >= ty && py <= ty + th, layer.id);
+  }
+});
+
+test("Coral walk alternates compact foot lifts with opposite arm swing", () => {
+  const doc = createCoralOpenBoneDocument(sources, manifest);
+  const walk = doc.animations.find((item) => item.name === "walk");
+  assert.ok(walk);
+  assert.equal(walk.duration, 1.2);
+
+  const timeline = (id: string, property: string) => {
+    const found = walk.timelines.find(
+      (item) => item.target === "bone" && item.id === id && item.property === property,
+    );
+    assert.ok(found, `Missing ${id} ${property} timeline`);
+    return found;
+  };
+
+  const leftLift = timeline("bone_leg_left", "y");
+  const rightLift = timeline("bone_leg_right", "y");
+  assert.equal(leftLift.keys.find((key) => key.time === 0.3)?.value, -418);
+  assert.equal(leftLift.keys.find((key) => key.time === 0.9)?.value, -430);
+  assert.equal(rightLift.keys.find((key) => key.time === 0.3)?.value, -430);
+  assert.equal(rightLift.keys.find((key) => key.time === 0.9)?.value, -418);
+
+  const leftRotation = timeline("bone_leg_left", "rotation");
+  const rightRotation = timeline("bone_leg_right", "rotation");
+  assert.ok(leftRotation.keys.every((key) => Math.abs(key.value) <= 3));
+  assert.ok(rightRotation.keys.every((key) => Math.abs(key.value) <= 3));
+
+  const bodyLift = timeline("bone_body", "y");
+  assert.ok(bodyLift.keys.every((key) => Math.abs(key.value - 886) <= 2));
+  assert.ok(timeline("bone_arm_left", "rotation").keys.every((key) => Math.abs(key.value) <= 2.5));
+  assert.ok(timeline("bone_arm_right", "rotation").keys.every((key) => Math.abs(key.value) <= 2.5));
+});
+
 test("OpenBone runtime can pose the Coral rig and sample its animations", () => {
   const source = createCoralOpenBoneDocument(sources, manifest);
   const doc = parseDocument(new TextEncoder().encode(JSON.stringify(source)));
