@@ -137,7 +137,7 @@ The branch now contains an isolated proof of concept at `/mascot-motion-lab`:
 - Initial clips: idle, wave, curious, sleep and walk. Hair-back and lantern physics constraints provide first-pass follow-through.
 - `scripts/tests/mascot-openbone-document.test.ts` validates the generated document, attachment geometry and runtime draw list.
 
-The prototype is deliberately separate from `LiveMascot2D` and the live store. It does not yet prove visual alignment or mobile performance: the manifest itself describes its target rectangles as a suggested, untested layout. Those must be inspected in a running preview before the rig is accepted. The PNG mouth is a closed smile, not a viseme set; lip-sync still needs a different face solution.
+The prototype is deliberately separate from `LiveMascot2D` and the live store. The project owner has now visually reviewed the isolated preview and accepted the current layer placements/proportions. Automated tests additionally check that source rectangles and target rectangles remain within their canvases and that every pivot stays within its registered target rectangle. This does not establish that the animation quality or mobile performance has passed visual/device QA. The PNG mouth is a closed smile, not a viseme set; lip-sync still needs a different face solution.
 
 The project uses the OpenBone Three.js adapter with the already-installed Three.js / React Three Fiber stack. No additional rendering engine or independent animation loop is introduced into the production mascot.
 
