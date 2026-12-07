@@ -13,7 +13,7 @@
     "amber": "#f0c56e",
     "lilac": "#7a6b9a"
   },
-  "placementStatus": "Suggested starting layout, not a tested animation rig. Source PNGs require transforms.",
+  "placementStatus": "Layer placements visually reviewed and accepted by the project owner in the isolated preview. Animation quality remains under review.",
   "layers": [
     {
       "id": "leg-left",
