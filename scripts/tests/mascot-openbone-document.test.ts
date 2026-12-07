@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { parseDocument } from "@openbone/core";
+import { parseDocument, validate } from "@openbone/core";
 import { OpenBoneInstance } from "@openbone/runtime";
 import { createCoralOpenBoneDocument, type CoralImageSources, type CoralLayerManifest } from "../../lib/mascot/openbone/createCoralOpenBoneDocument";
 
@@ -134,6 +134,12 @@ test("Coral walk alternates compact foot lifts with opposite arm swing", () => {
   assert.ok(bodyLift.keys.every((key) => Math.abs(key.value - 886) <= 2));
   assert.ok(timeline("bone_arm_left", "rotation").keys.every((key) => Math.abs(key.value) <= 2.5));
   assert.ok(timeline("bone_arm_right", "rotation").keys.every((key) => Math.abs(key.value) <= 2.5));
+});
+
+test("Generated Coral rig passes OpenBone document validation", () => {
+  const source = createCoralOpenBoneDocument(sources, manifest);
+  const doc = parseDocument(new TextEncoder().encode(JSON.stringify(source)));
+  assert.deepEqual(validate(doc), []);
 });
 
 test("OpenBone runtime can pose the Coral rig and sample its animations", () => {
